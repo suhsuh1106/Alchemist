@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>연금 공방 v16 — 공정 체인</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a3026;--paper:#f4ecd8;--card:#fffaf0;--line:#cdbf9f;--acc:#d98a1c;--mute:#6b5a44}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1c140d;overflow:hidden;font:13px/1.35 system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--ink)}
+#stage{position:fixed;left:0;top:0;width:844px;height:390px;transform-origin:0 0;background:#2b2018 url(bg2.jpg) center/cover;overflow:hidden}
+#stage:before{content:"";position:absolute;inset:0;background:rgba(20,12,6,.35)}
+#top{position:absolute;left:0;right:0;top:0;height:30px;display:flex;align-items:center;gap:10px;padding:0 10px;color:#f4ecd8;background:rgba(0,0,0,.45);z-index:2}
+#top b{font-size:13px}.sp{flex:1}
+.pane{position:absolute;top:36px;background:var(--paper);border:2px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column}
+#home{left:8px;right:8px;bottom:8px;padding:0}
+#shop{left:8px;right:8px;bottom:8px}
+#left{left:8px;width:182px;bottom:46px}
+#mid{left:196px;width:452px;bottom:46px}
+#right{left:654px;width:182px;bottom:46px}
+.hd{display:flex;gap:4px;padding:6px 6px 4px;align-items:center;font-weight:700;font-size:12px;flex:none}
+.tabs{display:flex;gap:4px}
+.tab{padding:3px 9px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:12px;cursor:pointer}
+.tab.on{border-color:var(--acc);background:#fff1d0;font-weight:700}
+.body{flex:1;min-height:0;overflow:auto;padding:4px 6px 6px}
+.it{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;margin-bottom:5px;cursor:pointer;font-size:12px}
+.it .n{flex:1;font-weight:700}.it small{color:var(--mute);font-size:11px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.off{opacity:.4;pointer-events:none}
+.btn.sm{padding:2px 8px;font-size:11px}
+#dock{position:absolute;left:8px;right:8px;bottom:6px;height:36px;display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.5);border-radius:18px;padding:0 8px;z-index:3}
+.dk{height:28px;padding:0 10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:5px;cursor:pointer;font-family:inherit}
+.dk.dis{opacity:.4}.dk.on{border-color:var(--acc);background:#fff1d0}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.strip{display:flex;gap:2px;align-items:stretch;overflow-x:auto;padding:2px 0 6px;min-height:154px}
+.sc{width:118px;flex:none;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.sc.last{border:2px solid var(--acc)}
+.sc .t{display:flex;align-items:center;gap:4px;font-weight:700;font-size:12px}
+.sc .s{font-size:10.5px;color:var(--mute)}
+.arr{align-self:center;color:var(--mute);flex:none;font-size:16px}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:#eadfc6}
+.pl{display:inline-block;padding:0 6px;border-radius:8px;color:#fff;font-size:10.5px;font-weight:700;line-height:16px}
+.tg{display:flex;gap:3px;flex-wrap:wrap}.tg span{font-size:10px;padding:0 5px;border:1px solid var(--line);border-radius:8px;background:#fff;line-height:15px}
+.vol{height:6px;border:1.5px solid #6fb4e0;border-radius:4px;background:#fff;overflow:hidden}.vol i{display:block;height:100%;background:#9fd0ee}
+.mur{display:flex;gap:2px;align-items:center;font-size:10px;color:var(--mute)}
+.mur i{width:7px;height:7px;border-radius:50%;background:#d9cdb0;display:inline-block}.mur i.on{background:#3fa86a}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.tests{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tc{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px;font-size:10.5px}.tn{font-weight:700;font-size:11px}.tc svg{width:100%;height:auto;display:block;background:#fff8e6;border-radius:6px}.tc .cp{color:var(--mute);line-height:1.3;margin-top:3px}
+.win.wide{left:64px;width:716px;top:36px}
+table.sh{border-collapse:collapse;font-size:12px;width:100%}
+table.sh th{padding:3px 4px;border-bottom:2px solid var(--line);text-align:center;vertical-align:bottom;min-width:84px}
+table.sh th.cp{background:#efe6cf}
+table.sh td{padding:2px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+table.sh td.l{text-align:left;font-weight:700;width:62px}
+table.sh td.q{color:var(--mute)}
+table.sh tr.sec td{background:#efe6cf;text-align:left;font-size:11px;color:var(--mute);padding:1px 6px}
+table.sh .bt{display:flex;gap:3px;justify-content:center;margin-top:2px}
+table.sh small{margin-left:3px}
+.win{position:absolute;left:210px;top:40px;width:424px;background:var(--paper);border:2.5px solid var(--acc);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:5;padding:8px 10px;display:flex;flex-direction:column;gap:6px;max-height:308px;overflow:auto}
+.win h3{margin:0;font-size:14px;display:flex;align-items:center;gap:6px}.win h3 .x{margin-left:auto;cursor:pointer;font-size:18px;padding:0 6px}
+.slotbox{border:2px dashed var(--line);border-radius:10px;padding:8px;color:var(--mute);font-size:11.5px;text-align:center;background:rgba(255,255,255,.45)}
+.note{font-size:11px;color:var(--mute)}
+.hh{font-family:Gaegu,cursive;font-size:16px}.hh2{font-family:Gaegu,cursive;font-size:15px;font-weight:700;border-bottom:1.5px solid var(--line);white-space:nowrap}.hh2 small{font-family:inherit;font-size:10.5px;color:var(--mute);font-weight:400;margin-left:4px}.unk{border:1.5px dashed var(--line);border-radius:9px;font-size:11px;color:var(--mute);padding:1px 8px}
+.br{display:flex;align-items:center;gap:6px;font-size:11.5px;height:16px}
+.br .n{width:38px;font-weight:700}.br .tr{flex:1;height:7px;background:#eadfc6;border-radius:4px;position:relative}
+.br .tr i{position:absolute;left:0;top:0;height:100%;border-radius:4px}.br .v{width:34px;text-align:right;color:var(--mute);font-size:10.5px}
+#dexbook{position:absolute;inset:0;z-index:8;display:none}
+#toast{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);background:rgba(20,12,6,.9);color:#fff;padding:6px 14px;border-radius:16px;font-size:12px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;max-width:560px;text-align:center}
+#toast.on{opacity:1}
+.empty{color:var(--mute);font-size:12px;padding:10px;text-align:center}
+</style></head><body>
+<div id="stage"><div id="top"></div><div class="pane" id="left"></div><div class="pane" id="mid"></div><div class="pane" id="right"></div><div class="pane" id="shop" style="display:none"></div><div class="pane" id="home" style="display:none"></div><div id="dock"></div><div id="win"></div><div id="dexbook"></div><div id="toast"></div></div>
+<script>
+/* ===== 규칙 데이터 (흐름도와 동일) ===== */
+const EL=['L','P','T','W','F'],EN={L:'목',P:'금',T:'토',W:'수',F:'화'},EC={L:'#3fa86a',P:'#7a4fa8',T:'#9a6b3f',W:'#6fb4e0',F:'#d9552b'};
+const MATS={
+ leaf:{id:'leaf',n:'청엽초 잎',cat:'식물',hard:false,v:{L:.7,P:.2,T:.07,W:.03,F:0},D:.5,X:.25,price:5},
+ stem:{id:'stem',n:'청엽초 줄기',cat:'식물',hard:false,v:{L:.03,P:.1,T:.02,W:0,F:0},D:1,X:.5,price:2},
+ berry:{id:'berry',n:'가시열매',cat:'식물',hard:true,v:{L:1,P:.04,T:.45,W:.1,F:0},D:.25,X:.15,price:8},
+ root:{id:'root',n:'붉은뿌리',cat:'식물',hard:true,v:{L:.1,P:.55,T:.15,W:.05,F:0},D:.3,X:.2,price:10},
+ stone:{id:'stone',n:'불돌',cat:'광물',hard:true,v:{L:.02,P:.08,T:.3,W:0,F:.6},D:.6,X:.05,price:12}
+};
+MATS.moss={id:'moss',n:'이끼바위',cat:'광물',C:{식물:.4,광물:.6},hard:true,v:{L:.3,P:.05,T:.4,W:.05,F:.15},D:.5,X:.1,price:9};
+const CAT=['식물','광물','동물'],CC={식물:'#3fa86a',광물:'#9a6b3f',동물:'#c9822a'};
+MATS.leaf.tags=['잎'];MATS.stem.tags=['섬유질'];MATS.berry.tags=['열매'];MATS.root.tags=['뿌리'];MATS.stone.tags=[];MATS.moss.tags=[];
+const ATT=[['온화','L'],['생장','L'],['활성','L'],['둔화','P'],['자극','P'],['응고','T'],['침전','T'],['묽음','W'],['온기','F'],['가연','F'],['탁기','T']];
+const GROUPS=[['heal','치료 시험',['온화','생장','활성','자극'],'상처 난 잎'],['calm','진정 시험',['둔화','자극'],'잠든 벌레'],['fire','불 시험',['온기','가연','묽음'],'불 위의 숟가락'],['cloth','천 시험',['응고','침전'],'얇은 천']];
+const ST0=0;const ST={solid:'고체',powder:'가루',liquid:'액체'};
+const TOOLS=[
+ {id:'crush',n:'분쇄',c:'#8a8a82',r:1,in:['solid'],out:'powder',W:{},h:'곱게 갈아서 잘 우러나게 해요.'},
+ {id:'boil',n:'끓이기',c:'#4a90c8',r:.93,in:['solid','powder'],out:'liquid',heat:true,W:{L:{온화:.9},P:{둔화:.2},W:{묽음:.6}},h:'물에 끓여 부드러운 근원을 뽑아요.'},
+ {id:'alc',n:'술 우림',c:'#b05a9a',r:.93,in:['solid','powder'],out:'liquid',heat:true,W:{L:{온화:.5},P:{둔화:1},T:{응고:.3},F:{온기:.9}},h:'술에 담가 더 많은 근원을 뽑아요.'},
+ {id:'cold',n:'저온 우림',c:'#2f8f6f',r:.95,in:['solid','powder'],out:'liquid',W:{L:{생장:.5,온화:.3},W:{생장:.4}},h:'불 없이 오래 우려요.'},
+ {id:'press',n:'압착',c:'#9a6b3f',r:.92,in:['solid','powder'],out:'liquid',W:{T:{응고:.7,침전:.3}},h:'눌러서 단단한 근원을 짜내요.'},
+ {id:'dist',n:'증류',c:'#c9822a',r:.88,in:['liquid'],out:'liquid',heat:true,evap:true,W:{L:{활성:.5},P:{자극:.35},F:{가연:.7}},up:{온화:['활성',.3,1.2],둔화:['자극',.2,1.2],온기:['가연',.3,1.2]},conc:1.5,vf:.5,h:'약액을 졸여 진하게 해요.'},
+ {id:'filter',n:'거르기',c:'#6a8f9a',r:.97,in:['liquid'],out:'liquid',W:{},clean:true,vf:.95,h:'찌꺼기를 걸러내요.'}
+];
+const TD=Object.fromEntries(TOOLS.map(t=>[t.id,t]));
+TD.boil.tagAdd=['추출액'];TD.alc.tagAdd=['추출액'];TD.cold.tagAdd=['추출액'];TD.press.tagAdd=['즙'];TD.dist.tagAdd=['농축액'];
+TD.crush.taki=.02;TD.boil.taki=.05;TD.alc.taki=.06;TD.cold.taki=.03;TD.press.taki=.07;TD.dist.taki=.08;
+TD.boil.WC={광물:{T:{응고:.3}}};TD.alc.WC={광물:{T:{응고:.3}}};TD.dist.WC={광물:{T:{가연:.2}}};
+TD.filter.aux={tag:'섬유질',fx:{Xm:.5,Dm:.8},note:'진액이 빠졌어요'};
+TD.dist.aux={tag:'섬유질',fx:{conc:1.2},note:'농축이 완만해졌어요'};
+const SHENG={W:'L',L:'F',F:'T',T:'P',P:'W'},KE={P:'L',L:'T',T:'W',W:'F',F:'P'};
+const R=(m,k)=>SHENG[m]===k?1:KE[m]===k?-1:0;
+const SYN={'식물|광물':.2,'광물|식물':.2,'식물|식물':.05,'광물|광물':.05};
+const GAIN=1.2,OD=1.3,MINS=.15,IMPK=.8;
+const EFF=[{n:'치유약',req:['온화'],bad:{둔화:.25}},{n:'마취약',req:['둔화'],bad:{}},{n:'독약',req:['자극'],bad:{}},{n:'경화약',req:['온화','응고'],bad:{}},{n:'따뜻한 치유약',req:['온화','온기'],bad:{둔화:.8}},{n:'장기 회복약',req:['생장','응고'],bad:{}},{n:'강화약',req:['활성','온기'],bad:{}},{n:'화상독',req:['자극','가연'],bad:{}},{n:'화염약',req:['가연'],bad:{}},{n:'마비약',req:['둔화','응고'],bad:{}},{n:'마력 회복약',req:['생장'],bad:{}}];
+const gradeOf=v=>v<.3?'하':v<.5?'중':v<.75?'상':'최상';
+const impF=i=>1/(1+IMPK*Math.max(0,i-.3));
+function effScores(A,imp){const over=Math.max(0,(A.온화+A.활성)-OD),pf=impF(imp||0);
+ return EFF.map(e=>{let s=Math.min(...e.req.map(r=>e.n==='치유약'?A.온화+.5*A.활성:A[r]));if(!isFinite(s))s=0;
+  for(const b in e.bad){const lim=e.bad[b]*Math.max(s,.01);if(A[b]>lim)s*=Math.max(0,1-(A[b]/lim-1))}
+  s*=Math.max(0,1-1.5*Math.max(0,A.탁기-.05));if(e.n==='치유약')s*=Math.max(0,1-over*1.5);if(e.n==='마취약')s=A.둔화*(1+3*A.온화);if(e.n==='독약')s=Math.max(s,over*.8);if(e.n==='마비약')s=Math.min(A.둔화,2*A.응고);
+  s*=pf;return{n:e.n,s:s<MINS?0:Math.max(0,s)}})}
+/* ===== 벡터 연산 ===== */
+const zeroA=()=>Object.fromEntries(ATT.map(([n])=>[n,0]));
+function startVec(m,q){const E={};EL.forEach(k=>E[k]=q*m.v[k]);return{E,A:zeroA(),D:q*m.D,X:q*m.X,state:'solid',y:1,vol:1,tags:[...(m.tags||[])],C:{식물:0,광물:0,동물:0,...(m.C||{[m.cat]:1})}}}
+const cloneV=x=>({E:{...x.E},A:{...x.A},D:x.D,X:x.X,state:x.state,y:x.y,vol:x.vol,tags:[...(x.tags||[])],C:{...x.C}});
+/* 도구 실행: params 는 나중에 모션이 채워 넣을 자리 (기본값=보통) */
+function rowFor(t,k,C){const r={...(t.W[k]||{})};if(t.WC)for(const c in t.WC){const ex=t.WC[c][k];if(ex&&C[c])for(const j in ex)r[j]=(r[j]||0)+ex[j]*C[c]}const sum=Object.values(r).reduce((a,v)=>a+v,0);if(sum>1)for(const j in r)r[j]/=sum;return r}
+function applyTool(x,t,ctx,params){
+ params=params||{};
+ if(!t.in.includes(x.state))return{ok:false,why:ST[x.state]+' 상태에는 쓸 수 없어요'};
+ const y=cloneV(x),temp=params.temp??70,sieve=params.sieve??1,grind=params.grind??1;
+ const hf=(t.heat&&ctx.plant&&temp>70)?Math.max(.1,1-(temp-70)/30):1;
+ const eta=(x.state==='powder'||x.state==='liquid'?1:(ctx.hard?.3:.8))*grind;let note='';
+ if(hf<1){y.E.L*=hf;ATT.forEach(([n,e])=>{if(e==='L')y.A[n]*=hf});note='열 손상'}
+ if(t.up)for(const a in t.up){const[to,fr,g]=t.up[a],mv=y.A[a]*fr;y.A[a]-=mv;y.A[to]+=mv*g}
+ for(const k of EL){const row=rowFor(t,k,x.C);if(!Object.keys(row).length)continue;const sum=Object.values(row).reduce((s,v)=>s+v,0),b=y.E[k];for(const j in row)y.A[j]+=b*Math.min(1,eta)*row[j];y.E[k]=b-b*Math.min(1,eta)*sum}
+ if(t.evap){y.E.W=0;y.A.묽음=0;note=note?note+' · 수 증발':'수 증발'}
+ if(t.conc){const cc=(params.auxFx&&params.auxFx.conc)||t.conc;ATT.forEach(([n])=>y.A[n]*=cc);y.D*=cc;y.X*=cc;note=note?note+' · 농축':'농축'}
+ if(t.clean){const fx=params.auxFx||{};y.D*=(1-.8*sieve)*(fx.Dm??1);y.X*=fx.Xm??1}
+ (t.tagAdd||[]).forEach(g=>{if(!y.tags.includes(g))y.tags.push(g)});
+ y.A.탁기+=(t.taki||0)*(params.takiMul??1);y.y=x.y;y.vol=x.vol*(t.vf??1);y.state=t.out;
+ return{ok:true,x:y,note};
+}
+const Kof=x=>{const K={};EL.forEach(k=>K[k]=x.E[k]+.5*ATT.filter(([n,e])=>e===k).reduce((s,[n])=>s+x.A[n],0));return K};
+const impOf=x=>x.D+.5*x.X;
+/* ===== 게임 상태 ===== */
+function runParts(pt){const mt=MATS[pt.mat];let x=startVec(mt,1);for(const id of pt.pipe){const r=applyTool(x,TD[id],{plant:mt.cat==='식물',hard:mt.hard},{});x=r.x}return x}
+function simulate(m){const xs=m.parts.map(runParts);const x=xs.length>1?mixCore(xs):xs[0];x.vol=1;return x}
+function cosA(a,b){let d=0,na=0,nb=0;ATT.forEach(([n])=>{d+=a[n]*b[n];na+=a[n]*a[n];nb+=b[n]*b[n]});const c=d/Math.sqrt((na*nb)||1),r=Math.min(Math.sqrt(na),Math.sqrt(nb))/(Math.max(Math.sqrt(na),Math.sqrt(nb))||1);return c*r}
+const MARKET=[{id:'m1',n:'시장 치유약',price:25,parts:[{mat:'leaf',pipe:['boil','filter']}]},{id:'m2',n:'시장 마취약',price:40,parts:[{mat:'root',pipe:['crush','alc','filter']}]},{id:'m3',n:'시장 화염약',price:60,parts:[{mat:'stone',pipe:['crush','alc','dist']}]}].map(m=>{const x=simulate(m),top=effScores(x.A,impOf(x)).sort((a,b)=>b.s-a.s)[0];return{...m,x,eff:top.s>0?top.n:'?'}});
+const mkS=()=>({loc:'home',intro:0,shopTab:'goods',mp:12,cmp:null,notes:[],nuid:1,noteSel:null,day:1,gold:120,inv:{leaf:4,stem:2,berry:2,root:1,stone:2,moss:2},items:[],cur:null,shelf:[],tab:'mat',rtab:'shelf',win:null,uid:1,
+ orders:[
+  {id:1,who:'강토',role:'전사',n:'치유약',min:.15,pay:20,mk:25,done:false,story:'첫 모험에서 다쳐 왔다. 돈이 거의 없어서 시중보다 싸게 부탁함.',memo:'메모: 청엽초 끓이고 거르면 치유약이 됨. 하 등급이면 충분함.',thanks:'덕분에 내일 또 나갈 수 있겠어요!'},
+  {id:2,who:'라온',role:'궁수',n:'마비약',min:.3,pay:32,mk:40,need:1,done:false,story:'사냥감을 잠시 묶어둘 약이 필요함. 이 값에 가능하면 부탁한다고 함.',memo:'메모: 둔화와 응고가 함께 있어야 함. 붉은뿌리 우린 것에 응고 재료를 섞어볼 것.',thanks:'화살이 훨씬 잘 맞았어요. 고마워요.'},
+  {id:3,who:'유나',role:'마법사',n:'마력 회복약',min:.3,pay:45,mk:55,need:2,done:false,story:'마력이 바닥나면 마법을 못 씀. 시중가는 부담스럽다며 부탁함.',memo:'메모: 생장 주. 청엽초를 저온 우림으로 뽑아볼 것. 온화가 많으면 치유약이 됨.',thanks:'마력이 차올라요! 다음에도 부탁해도 될까요?'}],mix:new Set(),aux:null,up:{},dex:{mat:{},tool:{},eff:{},mk:{},rx:{},meas:{},made:{},cnt:{},deliv:{},conv:{},tmat:{}},dexTab:'eff',dexUI:{open:false,tab:'item',view:'list',id:null,step:0,filter:'all'},fav:['mat:leaf'],dexPrompt:null,detLv:1,quant:false});let S=mkS();S.win={k:'intro'};
+const $=s=>document.querySelector(s);
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+const cur=()=>S.items.find(i=>i.id===S.cur);
+function mkItem(name,x,plant,hard,cat,steps){const it={id:S.uid++,name,x,plant,hard,cat,steps,obs:{k:false,g:{},eff:false}};mkNote(it);return it}
+function mkNote(it){const n={id:S.nuid++,name:it.name,steps:it.steps,day:S.day,pin:false};it.note=n.id;S.notes.unshift(n);let c=0;S.notes=S.notes.filter(q=>q.pin||(++c<=8))}
+/* ===== 그리기 ===== */
+function stateIcon(k){return k==='solid'?'<svg width="12" height="12" viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" rx="2" fill="none" stroke="#3a3026" stroke-width="1.8"/></svg>':k==='powder'?'<svg width="12" height="12" viewBox="0 0 14 14"><circle cx="4" cy="4" r="1.5" fill="#3a3026"/><circle cx="10" cy="5" r="1.5" fill="#3a3026"/><circle cx="6" cy="10" r="1.5" fill="#3a3026"/></svg>':'<svg width="12" height="12" viewBox="0 0 14 14"><path d="M7 1.5C9.5 5 11.5 7 11.5 9.2A4.5 4.5 0 0 1 2.5 9.2C2.5 7 4.5 5 7 1.5Z" fill="none" stroke="#3a3026" stroke-width="1.8"/></svg>'}
+function vecBar(x){let segs='';const tot=1.1;
+ EL.forEach(k=>{const w=Math.min(100,x.E[k]/tot*100);if(w>.5)segs+=`<i style="width:${w}%;background:${EC[k]}"></i>`});
+ ATT.forEach(([n,e])=>{const w=Math.min(100,x.A[n]/tot*100);if(w>.5)segs+=`<i style="width:${w}%;background:${EC[e]};opacity:.55;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,transparent 2px 5px)"></i>`});
+ return`<div class="bar">${segs}</div>`}
+function tagChips(x,hide){const imp=impOf(x)>.3?['탁함','#a8794a']:['맑음','#3a8fb0'],d=`<span style="border-color:${imp[1]};color:${imp[1]}">${imp[0]}</span>`;if(hide)return`<div class="tg"><span>? 카테고리</span>${d}</div>`;
+ const cs=CAT.filter(c=>x.C[c]>.15).map(c=>`<span style="border-color:${CC[c]};color:${CC[c]}">${c}${x.C[c]<.85?' '+Math.round(x.C[c]*100)+'%':''}</span>`).join('');
+ return`<div class="tg">${cs}${(x.tags||[]).map(g=>`<span>${g}</span>`).join('')}${d}</div>`}
+function volBar(x){return`<div class="vol" title="양"><i style="width:${Math.max(2,Math.min(100,x.vol*100))}%"></i></div>`}
+function murk(x){const lvl=Math.max(0,Math.min(5,5-Math.round(impOf(x)*3)));return`<div class="mur">맑기 ${[0,1,2,3,4].map(i=>`<i class="${i<lvl?'on':''}"></i>`).join('')}</div>`}
+function pills(s){const ob=s.obs||{};if(!ob.detN)return'<span class="pl" style="background:#9a8f7a">? 미확인</span>';
+ return(ob.det||[]).map(n=>`<span class="pl" style="background:${EC[ATT.find(a=>a[0]===n)[1]]}">${n}${ob.q&&ob.q[n]!=null?' '+ob.q[n].toFixed(2):''}</span>`).join(' ')||'<span class="note">반응 거의 없음</span>'}
+function impBars(x){const r=(l,v,c)=>`<div class="br" style="height:9px;gap:3px"><span style="width:28px;font-size:9.5px;color:var(--mute)">${l}</span><div class="tr" style="height:5px"><i style="width:${Math.min(100,v*100)}%;background:${c}"></i></div></div>`;return r('찌꺼기',x.D,'#a8794a')+r('진액',x.X,'#c9a14a')}
+function drawStrip(it){
+ return`<div class="strip">`+it.steps.map((s,i)=>`<div class="sc ${i===it.steps.length-1?'last':''}"><div class="t">${stateIcon(s.x.state)}${s.label}</div><div class="s">${ST[s.x.state]}${s.note?` · ${s.note}`:''}</div>${tagChips(s.x,s.hideTags&&!(s.obs&&s.obs.k))}${vecBar(s.x)}${volBar(s.x)}<div style="display:flex;gap:3px;flex-wrap:wrap;min-height:34px;align-content:flex-start">${pills(s)}</div>${impBars(s.x)}</div>${i<it.steps.length-1?'<div class="arr">&#8594;</div>':''}`).join('')+`</div>`}
+
+function bIdx(it){if(it.bLen!==it.steps.length){it.bLen=it.steps.length;it.bsel=it.steps.length-1}return Math.min(it.bsel,it.steps.length-1)}
+function benchHtml(it){
+ const bi=bIdx(it),st=it.steps[bi],x=st.x,ob=st.obs||{},pst=bi>0?it.steps[bi-1]:null,pob=pst?(pst.obs||{}):{};
+ const nm=q=>{const w=q.name.split(' ');return w.length>1?w.slice(1).join(' ').slice(0,4):q.name.slice(0,4)};const oth=S.bcmp&&S.items.find(q=>q.id===S.bcmp&&q!==it);
+ const dlt=(v,p)=>{if(p==null||Math.abs(v-p)<.01)return'';return`<small style="color:${v>p?'#2f7a4a':'#a8503a'}">${v>p?'▲':'▼'}${Math.abs(v-p).toFixed(2).slice(1)}</small>`};
+ const pb=(lab,col,v,d)=>`<div class="br"><span class="n" style="color:${col}">${lab}</span><div class="tr"><i style="width:${Math.min(100,v*100)}%;background:${col}"></i></div><span class="v">${v.toFixed(2)}</span><span style="width:40px;text-align:left">${d||''}</span></div>`;
+ const cards=it.steps.map((s,i)=>{const o=s.obs||{};const on=i===bi;return`<div data-act="bstep" data-a="${i}" style="cursor:pointer;flex:none;width:98px;height:58px;box-sizing:border-box;border:${on?'2px solid var(--acc)':'1.5px solid var(--line)'};background:${on?'#fff1d0':'#fffaf0'};border-radius:11px;padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between"><div><span style="font-size:10.5px;color:var(--mute)">${i+1}</span> <b style="font-size:13px">${s.label}</b></div><div style="display:flex;gap:4px;align-items:center;white-space:nowrap"><span style="font-size:11px;color:var(--mute)">${ST_LBL(s.x.state)}</span>${['k','det','eff'].map((q,j)=>{const got=q==='det'?(o.detN>0):o[q];return`<i style="width:7px;height:7px;border-radius:50%;background:${got?'#2f9a5a':'transparent'};border:1.5px solid ${got?'#2f9a5a':'#cdbf9f'}"></i>`}).join('')}</div></div>`}).join('<span style="color:var(--mute);align-self:center">→</span>');
+ const strip=`<div style="display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px">${cards}</div>`;
+ const bt=(act,t,done)=>`<button class="btn sm ${done?'off':''}" data-act="obs" data-a="${act}@${bi}" style="white-space:nowrap">${t}${done?' ✓':''}</button>`;
+ let detail;
+ if(oth){const os=oth.steps[Math.min(bi,oth.steps.length-1)],ox=os.x,oo=os.obs||{};
+  const both=ob.k&&oo.k;
+  const rows=EL.map(k=>{const a=ob.k?Kof(x)[k]:null,b=oo.k?Kof(ox)[k]:null,d=a!=null&&b!=null?a-b:null;return`<div style="display:flex;gap:6px;height:18px;align-items:center;border-bottom:1px solid #eadfc2;font-size:12px"><b style="width:30px;color:${EC[k]}">${EN[k]}</b><span style="width:46px;text-align:right;color:#c9741a;font-weight:700">${a!=null?a.toFixed(2):'?'}</span><span style="width:46px;text-align:right;color:#3f7fae;font-weight:700">${b!=null?b.toFixed(2):'?'}</span><span style="flex:1;text-align:right;font-size:11px;color:${d>0?'#2f7a4a':'#a8503a'}">${d!=null&&Math.abs(d)>=.005?(d>0?'▲':'▼')+Math.abs(d).toFixed(2):''}</span></div>`}).join('');
+  detail=`<div style="width:150px;flex:none;display:flex;flex-direction:column;gap:8px"><b class="hh">근원</b><div style="display:flex;gap:6px;justify-content:center">${donut(ob.k?Kof(x):null,null,nm(it),1,[x.D,x.X])}${donut(oo.k?Kof(ox):null,null,nm(oth),1,[ox.D,ox.X])}</div></div><div style="flex:1;min-width:0"><div class="hh2">근원 비교 <small>${bi+1}번째 단계끼리 · 점선은 상대</small></div><div style="display:flex;gap:6px;font-size:11px;color:var(--mute);height:16px;align-items:center"><span style="width:30px"></span><span style="width:46px;text-align:right">${nm(it)}</span><span style="width:46px;text-align:right">${nm(oth)}</span><span style="flex:1;text-align:right">차이</span></div>${rows}${both?'':''}</div>`;
+ }else{
+  const K=Kof(x),pK=pob.k&&pst?Kof(pst.x):null;
+  const catH=ob.k?CAT.filter(c=>x.C[c]>=.05).map(c=>`<span style="border:1.5px solid ${CC[c]};color:${CC[c]};border-radius:9px;padding:0 7px;font-size:12px;font-weight:700">${c}${x.C[c]<.95?' '+Math.round(x.C[c]*100)+'%':''}</span>`).join(''):`<span class="unk">?</span>`;
+  const known=ob.det||[];
+  const props=ob.detN?(known.length?known.map(n=>{const e=ATT.find(a=>a[0]===n)[1],q=ob.q&&ob.q[n];return q!=null?pb(n,EC[e],q,pob.q&&pob.q[n]!=null?dlt(q,pob.q[n]):''):`<div class="br"><span class="n" style="color:${EC[e]}">${n}</span><span class="note" style="flex:1">●</span>${S.quant?`<button class="btn sm" data-act="quant" data-a="${n}@${bi}">크기 재기</button>`:'<span class="note">🔒</span>'}</div>`}).join('')+(ob.detN<S.detLv?'':'<div class="unk">더 있을 수 있음</div>'):'<div class="unk">뚜렷한 성질 없음</div>'):`<div class="unk">감별기로 알아내요</div>`;
+  const imp='';
+  detail=`<div style="width:170px;flex:none;display:flex;flex-direction:column;gap:2px"><b class="hh">근원</b>${donut(ob.k?K:null,pK,'',0,[x.D,x.X],pst&&[pst.x.D,pst.x.X])}</div>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><div style="display:flex;gap:5px;flex-wrap:wrap;min-height:20px">${catH}</div><div class="hh2">성질 <small>${ob.detN?'감별 ✓':'감별 필요'}</small></div>${props}<div style="flex:1"></div>
+   <div style="display:flex;gap:4px">${bt('k','분광',ob.k)}${bt('det','감별',(ob.detN||0)>=S.detLv)}</div>
+   ${ob.eff?`<div class="note" style="color:var(--ink);text-align:center;margin:0">${ob.eff.n?ob.eff.n+' · '+gradeOf(ob.eff.s):'효과 없음'}</div>`:`<button class="btn pri" data-act="obs" data-a="eff@${bi}" style="white-space:nowrap">효능 시험</button>`}</div>`;
+ }
+ const others=S.items.filter(q=>q!==it);
+ const cbar=`<div class="chips" style="margin:0;flex:none;align-items:center"><span class="note" style="margin:0">비교</span>${oth?`<button class="btn sm" data-act="bcmp" data-a="">끄기</button>`:''}${others.map(q=>`<div class="tab ${oth===q?'on':''}" data-act="bcmp" data-a="${q.id}">${q.name.slice(0,6)}</div>`).join('')||'<span class="note" style="margin:0">재료 하나 더</span>'}<span style="flex:1"></span><button class="btn sm" data-act="undo">되돌리기</button><button class="btn sm" data-act="trash">${it.steps.length===1&&it.mat?'보관함으로':'버리기'}</button></div>`;
+ return strip+`<div style="flex:1;min-height:0;background:#fffaf0;border:1.5px solid var(--line);border-radius:11px;padding:6px 10px;display:flex;gap:10px;overflow:hidden">${detail}</div>`+cbar+``}
+function dxOrder(o){const ok=!o.done&&bestBottle(o);
+ return`<div style="background:${o.done?'#efe6cf':'#fffaf0'};border:1.5px solid var(--line);border-radius:9px;padding:6px 8px;margin-bottom:6px;${o.done?'opacity:.7':''}"><div style="display:flex;align-items:baseline;gap:6px"><b>${o.who}</b><small>${o.role}</small></div><div style="font-size:12px;margin:3px 0"><b>${o.n}</b> · ${gradeOf(o.min)} 이상</div><div class="note">시중 ${o.mk} → <b>${o.pay}</b></div>${o.done?`<div class="note" style="color:#2f7a4a">완료</div>`:`<div style="text-align:right;margin-top:3px"><button class="btn sm ${ok?'pri':'off'}" data-act="deliver" data-a="${o.id}">납품</button></div>`}</div>`}
+function homeHtml(){
+ const open=S.orders.filter(q=>!q.done&&(!q.need||S.orders.find(r=>r.id===q.need).done)).length;
+ const hot=(k,l,t,w,h,lock)=>`<button data-act="go" data-a="${k}" aria-label="${lock?'농장 (잠김)':l}" style="position:absolute;left:${l_(k)[0]}px;top:${l_(k)[1]}px;width:${l_(k)[2]}px;height:${l_(k)[3]}px;border:0;background:transparent;cursor:pointer;padding:0"></button>`;
+ const l_=k=>({lab:[200,20,260,330],shop:[630,90,214,300],farm:[66,130,120,210]})[k];
+ const chip=(k,t,x,y,lock)=>`<button data-act="go" data-a="${k}" style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);height:28px;padding:0 14px;border:1.5px solid #f4ecd8;border-radius:14px;background:rgba(40,28,18,.72);color:#f4ecd8;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">${lock?'🔒 ':''}${t}</button>`;
+ const bb=(act,t,extra)=>`<button data-act="${act}" style="height:30px;padding:0 14px;border:1.5px solid #f4ecd8;border-radius:15px;background:rgba(40,28,18,.72);color:#f4ecd8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">${t}${extra||''}</button>`;
+ return`<div style="position:absolute;inset:0;overflow:hidden;border-radius:10px;background:#2a1f16"><img src="home_bg.jpg" alt="공방 앞 마을 골목" style="position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%)">${['lab','shop','farm'].map(k=>hot(k)).join('')}${chip('lab','연구실',350,215)}${chip('shop','상점',736,205)}${chip('farm','농장',124,232,true)}<div style="position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px">${bb('dex','도감')}${bb('orders','의뢰',open?` <span style="color:#ffb347">${open}</span>`:'')}${bb('sleep','잠자기')}${bb('asknew','새로 시작')}</div></div>`}
+function shopHtml(){
+ const tb=`<div class="hd"><div class="tabs"><div class="tab ${S.shopTab==='goods'?'on':''}" data-act="shoptab" data-a="goods">물품</div><div class="tab" style="opacity:.55" data-act="shoptab" data-a="gear">🔒 장비</div></div><span style="flex:1"></span><span class="note">보유 ${S.gold} 골드</span></div>`;
+ if(S.shopTab==='gear')return tb+'<div class="body"><div class="empty">🔒</div></div>';
+ const mats=Object.values(MATS).map(m=>`<div class="it" data-act="buy" data-a="${m.id}"><span class="n">${m.n}</span><small>${m.cat} · ${m.price}골드</small><small>보유 ×${S.inv[m.id]||0}</small><span class="btn sm">사기</span></div>`).join('');
+ const mk=MARKET.map(m=>`<div class="it" data-act="buymk" data-a="${m.id}"><span class="n">${m.n}</span><small>${m.price}골드</small><span class="btn sm">사기</span></div>`).join('');
+ return tb+`<div class="body" style="display:flex;gap:12px;flex-direction:row"><div style="flex:1;min-width:0"><b style="font-size:12px">재료</b>${mats}</div><div style="flex:1;min-width:0"><b style="font-size:12px">시장 포션</b>${mk}</div></div>`}
+function render(){
+ const lb=(k,t,lock)=>`<button class="btn sm ${S.loc===k?'pri':''} ${lock?'lk':''}" data-act="go" style="${lock?'opacity:.5':''}" data-a="${k}">${lock?'🔒 ':''}${t}</button>`;
+ $('#top').innerHTML=`<b>${S.day}일째</b>${lb('home','공방')}${lb('lab','연구실')}${lb('shop','상점')}${lb('farm','농장',true)}<span class="sp"></span><span>${S.gold} 골드</span><button class="btn sm" data-act="sleep">잠자기</button>`;
+ // 왼쪽: 재료/주문
+ const L=$('#left');
+ L.innerHTML=`<div class="hd">보관함</div><div class="body">`+Object.values(MATS).map(m=>`<div class="it" data-act="put" data-a="${m.id}"><span class="n">${m.n}</span><small>${m.cat}</small><b>×${S.inv[m.id]||0}</b></div>`).join('')+'</div>';
+ const HM=$('#home');HM.style.display=S.loc==='home'?'flex':'none';if(S.loc==='home')HM.innerHTML=homeHtml();const lab=S.loc==='lab';['#left','#mid','#right','#dock'].forEach(q=>$(q).style.display=lab?'':'none');
+ const SH=$('#shop');SH.style.display=S.loc==='shop'?'flex':'none';if(S.loc==='shop')SH.innerHTML=shopHtml();
+ // 가운데: 작업대
+ const M=$('#mid'),it=cur();
+ M.innerHTML=`<div class="hd">작업대<span style="flex:1"></span>${S.items.map(i=>`<div class="tab ${i.id===S.cur?'on':''}" data-act="sel" data-a="${i.id}">${i.name}</div>`).join('')}</div><div class="body" style="display:flex;flex-direction:column;gap:5px;overflow:hidden">`+
+  (it?`${benchHtml(it)}</div>`:`<div class="empty">재료를 올려요</div>`)+`</div>`;
+ // 오른쪽: 선반/주문
+ const Rr=$('#right');
+ Rr.innerHTML=`<div class="hd"><div class="tabs"><div class="tab ${S.rtab==='shelf'?'on':''}" data-act="rtab" data-a="shelf">선반</div><div class="tab ${S.rtab==='ord'?'on':''}" data-act="rtab" data-a="ord">의뢰</div></div></div><div class="body">`+
+  (S.rtab==='shelf'?(S.shelf.length?S.shelf.map(b=>`<div class="it"><span class="n">${b.name}</span><small>${b.s>0?gradeOf(b.s):'-'} · 맑기 ${Math.round(b.q*100)}%</small></div>`).join(''):'<div class="empty">비어 있음</div>'):
+   S.orders.filter(o=>!o.need||S.orders.find(q=>q.id===o.need).done).map(o=>{if(1)return dxOrder(o);const ok=!o.done&&bestBottle(o);return`<div class="it" style="${o.done?'opacity:.5':''}"><span class="n">${o.n}<br><small>${gradeOf(o.min)} 이상</small></span><b>${o.pay}</b>${o.done?'<small>완료</small>':`<button class="btn sm ${ok?'pri':'off'}" data-act="deliver" data-a="${o.id}">납품</button>`}</div>`}).join(''))+`</div>`;
+ // 도크
+ const st=it?it.steps[it.steps.length-1].x.state:null;
+ $('#dock').innerHTML=TOOLS.map(t=>`<button class="dk ${it&&t.in.includes(st)?'':'dis'}" data-act="tool" data-a="${t.id}"><span class="dot" style="background:${t.c}"></span>${t.n}</button>`).join('')+`<span class="sp"></span><button class="dk" data-act="dex">도감</button><button class="dk" data-act="cauldron">가마</button><button class="dk" data-act="bottle">병 담기</button>`;
+ drawWin();drawDex();
+}
+function bestBottle(o){return S.shelf.find(b=>b.name===o.n&&b.s>=o.min)}
+function bars(obj,keys,colors,lab,scale,noNum){return keys.map(k=>`<div class="br"><span class="n" style="color:${colors[k]}">${lab?lab[k]:k}</span><div class="tr"><i style="width:${Math.min(100,(obj[k]||0)/scale*100)}%;background:${colors[k]}"></i></div><span class="v">${noNum?'':(obj[k]||0).toFixed(2)}</span></div>`).join('')}
+function drawWin(){
+ const w=S.win,el=$('#win');if(!w){el.innerHTML='';return}
+ const it=cur();let h='';
+ if(w.k==='tool'){const t=TD[w.id];
+  h=`<div class="win"><h3><span class="dot" style="background:${t.c}"></span>${t.n}<span class="x" data-act="close">×</span></h3>
+  <div style="display:flex;gap:8px;align-items:stretch"><div style="flex:1"><div class="note">넣을 것</div><div class="sc" style="width:auto">${it?`<div class="t">${stateIcon(it.steps[it.steps.length-1].x.state)}${it.name}</div>${vecBar(it.steps[it.steps.length-1].x)}`:''}</div></div>
+  <div style="flex:1.3"><div class="slotbox" style="height:100%">${t.n}</div></div></div>
+  ${t.aux?`<div><div class="note">보조재</div><div class="chips">${Object.values(MATS).filter(m=>S.inv[m.id]>0).map(m=>`<div class="tab ${S.aux===m.id?'on':''}" data-act="auxsel" data-a="${m.id}">${m.n} ×${S.inv[m.id]}</div>`).join('')||'<span class="note">없음</span>'}</div></div>`:''}<div style="display:flex;gap:6px;align-items:center"><span class="note">${t.in.map(x=>ST[x]).join('/')} → ${ST[t.out]}</span><span style="flex:1"></span><button class="btn pri" data-act="run" data-a="${t.id}">실행</button></div></div>`}
+ else if(w.k==='spec'){const st=it&&it.steps[it.steps.length-1],x=st&&st.x,ob=st&&(st.obs||(st.obs={})),K=x?Kof(x):null;
+  if(ob){ob.det=ob.det||[];ob.detN=ob.detN||0;ob.q=ob.q||{}}
+  const row=n=>{const e=ATT.find(a=>a[0]===n)[1],q=ob.q[n];return`<div class="br" style="height:auto;min-height:20px"><span class="n" style="width:44px;color:${EC[e]}">${n}</span>${q!=null?`<div class="tr"><i style="width:${Math.min(100,q*100)}%;background:${EC[e]}"></i></div><span class="v">${q.toFixed(2)}</span>`:(S.quant?`<button class="btn sm" data-act="quant" data-a="${n}">크기 보기</button>`:'<span class="note">🔒</span>')}</div>`};
+  h=`<div class="win"><h3>분석대<span class="x" data-act="close">×</span></h3>`+(!it?'<div class="empty">없음</div>':`
+  <div class="chips"><button class="btn sm ${ob.k?'off':''}" data-act="obs" data-a="k">분광기</button><button class="btn sm ${ob.detN>=S.detLv?'off':''}" data-act="obs" data-a="det">속성 감별기 (${S.detLv}가지)</button><button class="btn sm ${ob.eff?'off':''}" data-act="obs" data-a="eff">효능 시험</button></div>
+  <div class="chips">${S.detLv<3?`<button class="btn sm" data-act="upg">감별기 강화 → ${S.detLv+1}가지 (${[60,120][S.detLv-1]}골드)</button>`:''}${S.quant?'':'<button class="btn sm" data-act="qbuy">정량기 구입 (80골드)</button>'}</div>
+  <div style="display:flex;gap:10px"><div style="flex:1">${ob.k?`<b style="font-size:11px">근원 (분광기)</b>${bars(K,EL,EC,EN,1)}<b style="font-size:11px">카테고리</b>${bars(x.C,CAT,CC,null,1)}`:'<div class="note">?</div>'}</div>
+  <div style="flex:1">${ob.detN?`<b style="font-size:11px">두드러진 성질</b>${ob.det.length?ob.det.map(row).join(''):'<div class="note">없음</div>'}`:'<div class="note">?</div>'}${ob.eff?`<div style="margin-top:6px"><b style="font-size:11px">효능 시험 결과</b><div class="note" style="color:var(--ink)">${ob.eff.n?ob.eff.n+' ('+gradeOf(ob.eff.s)+')':'아무 효과 없음'}</div></div>`:''}</div></div>`)+`</div>`}
+ else if(w.k==='cauldron'){const liq=S.items.filter(i=>i.steps[i.steps.length-1].x.state==='liquid');
+  h=`<div class="win"><h3>가마 · 약액 섞기<span class="x" data-act="close">×</span></h3>`+
+  (liq.length?`<div class="chips">${liq.map(i=>`<div class="tab ${S.mix.has(i.id)?'on':''}" data-act="mixsel" data-a="${i.id}">${i.name} · ${volLbl(i.steps[i.steps.length-1].x.vol)}</div>`).join('')}</div>`:'<div class="empty">액체 없음</div>')+
+  `<div class="slotbox">젓기</div><div style="display:flex;justify-content:flex-end"><button class="btn pri ${S.mix.size>=2?'':'off'}" data-act="mix">섞기</button></div></div>`}
+ else if(w.k==='bottle'){
+  h=`<div class="win"><h3>병에 담기<span class="x" data-act="close">×</span></h3>`+(it&&it.steps[it.steps.length-1].x.state==='liquid'?`<div style="display:flex;justify-content:flex-end"><button class="btn pri" data-act="dobottle">담기</button></div>`:'<div class="empty">액체만</div>')+`</div>`}
+ if(w.k==='sheet')h=sheetHtml();
+ if(w.k==='intro'){const P=[['모험가들의 도시 카스텔.','당신은 자신의 연금술 솜씨 하나만 믿고 이곳에 작은 가게를 열었습니다.','가진 것은 기본적인 장비와 재료뿐입니다.'],['이 도시의 모험가들은 눈에 차지 않는 포션에는 눈길도 주지 않습니다.','게다가 거리에는 이미 대형 연금 공방들이 자리 잡고 있습니다.'],['이름 없는 가게가 그들을 이기는 길은 하나, 더 좋은 포션을 만드는 것뿐입니다.','재료를 살피고, 가설을 세우고, 실험으로 확인하세요.','당신만의 레시피를 찾아내는 순간, 소문은 시작됩니다.']],pg=Math.min(S.intro,2);h=`<div class="win"><h3>이야기의 시작</h3>${P[pg].map(t=>`<div style="font-size:14px;line-height:1.6">${t}</div>`).join('')}<div style="display:flex;justify-content:flex-end"><button class="btn pri" data-act="intronext">${pg<2?'다음':'시작'}</button></div></div>`}
+ if(w.k==='orders')h=`<div class="win"><h3>의뢰<span class="x" data-act="close">×</span></h3><div style="overflow-y:auto;max-height:240px">${S.orders.filter(o=>!o.need||S.orders.find(q=>q.id===o.need).done).map(dxOrder).join('')}</div></div>`;
+ if(w.k==='asknew')h=`<div class="win"><h3>새로 시작</h3><div class="note" style="color:var(--ink)">기록이 모두 지워져요</div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="donew">새로 시작</button></div></div>`;
+ if(w.k==='dxprompt')h=dxPromptHtml();el.innerHTML=h;
+}
+window.EL0=EL;window.EC0=EC;window.EN0=EN;
+function donut(v,pv,lab,nn,dd,pd){const EL=[...window.EL0,'D','X'],EC={...window.EC0,D:'#9a948a',X:'#d4b24a'},EN={...window.EN0,D:'찌',X:'진'};const tot=K=>EL.reduce((a,k)=>a+K[k],0)||1;if(v)v={...v,D:dd[0],X:dd[1]};if(pv)pv={...pv,D:pd[0],X:pd[1]};const ring=(K,r,w)=>{const t=EL.reduce((a,k)=>a+K[k],0)||1,C=2*Math.PI*r;let o=0;return EL.map(k=>{const l=K[k]/t*C;const c=l>0.01?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${EC[k]}" stroke-width="${w}" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-o}" transform="rotate(-90 50 50)"/>`:'';o+=l;return c}).join('')};
+ const base=(r,w)=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="#eadfc2" stroke-width="${w}"/>`;
+ const svg=`<svg viewBox="0 0 100 100" width="${nn?74:100}" height="${nn?74:100}">${base(38,16)}${v?ring(v,38,16):''}${pv?base(25,7)+ring(pv,25,7):''}</svg>`;
+ const nums=`<div style="display:flex;flex-direction:column;gap:0">${EL.map(k=>`<div style="display:flex;gap:4px;font-size:12px;height:16px;line-height:16px;align-items:center;white-space:nowrap;overflow:hidden"><i style="width:9px;height:9px;border-radius:50%;background:${EC[k]}"></i><b style="color:${EC[k]};width:16px">${EN[k]}</b><span>${v?(v[k]/tot(v)).toFixed(2).slice(1):'?'}</span></div>`).join('')}</div>`;
+ return`<div style="display:flex;flex-direction:column;align-items:center;gap:2px">${lab?`<div style="font-size:10.5px;color:var(--mute)">${lab}</div>`:''}<div style="display:flex;gap:6px;align-items:center">${svg}${nn?'':nums}</div></div>`}
+function stackBar(v,pv,lab,nn){const seg=(K,h)=>{const t=EL.reduce((a,k)=>a+K[k],0)||1;return`<div style="display:flex;height:${h}px;border-radius:6px;overflow:hidden;border:1px solid #cdbf9f">${EL.map(k=>`<div style="width:${K[k]/t*100}%;background:${EC[k]};min-width:${K[k]>.005?2:0}px"></div>`).join('')}</div>`};
+ const nums=`<div style="display:flex;justify-content:space-between;margin-top:3px">${EL.map(k=>`<div style="text-align:center;font-size:11px;line-height:1.2"><b style="color:${EC[k]}">${EN[k]}</b><br>${v?v[k].toFixed(2).slice(1):'?'}</div>`).join('')}</div>`;
+ return`<div style="width:100%">${lab?`<div style="font-size:10.5px;color:var(--mute)">${lab}</div>`:''}${v?seg(v,22):'<div class="unk" style="height:22px"></div>'}${pv?`<div style="font-size:10.5px;color:var(--mute);margin-top:4px">이전</div>${seg(pv,10)}`:''}${nn?'':nums}</div>`}
+function pentSvg(v,pv,size){const ORD=['W','L','F','T','P'],M=1,FL=.3,F=x=>FL+(1-FL)*Math.min(1,x/M),r=size*.39,cx=size/2,cy=size/2+2;const pt=(i,k)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r*k,cy+Math.sin(a)*r*k]};
+ const poly=(f,k)=>ORD.map((e,i)=>pt(i,f(e)).join(',')).join(' ');
+ let g=`<polygon points="${poly(()=>1)}" fill="#fffaf0" stroke="#cdbf9f" stroke-width="1"/><polygon points="${poly(()=>FL)}" fill="none" stroke="#cdbf9f" stroke-width="1" stroke-dasharray="2 2"/><polygon points="${poly(()=>F(.5))}" fill="none" stroke="#e0d4b4" stroke-width="1"/>`;
+ g+=[0,1,2,3,4].map(i=>{const a=pt(i,1),b=pt((i+2)%5,1);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#e8c9bd" stroke-width=".8"/>`}).join('');
+ if(pv)g+=`<polygon points="${poly(e=>F(pv[e]))}" fill="none" stroke="#6b5a44" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+ if(v)g+=`<polygon points="${poly(e=>F(v[e]))}" fill="rgba(201,116,26,.35)" stroke="#c9741a" stroke-width="1.6"/>`+ORD.map((e,i)=>{const q=pt(i,F(v[e]));return`<circle cx="${q[0]}" cy="${q[1]}" r="2.3" fill="${EC[e]}"/>`}).join('');
+ g+=ORD.map((e,i)=>{const q=pt(i,1.2);return`<text x="${q[0]}" y="${q[1]+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${EC[e]}">${EN[e]}${v?' '+v[e].toFixed(2).slice(1):''}</text>`}).join('');
+ if(!v)g+=`<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="12" fill="#6b5a44">?</text>`;
+ return`<svg viewBox="-16 0 ${size+32} ${size+4}" width="${size+32}" height="${size+4}" aria-hidden="true">${g}</svg>`}
+function sheetHtml(){let note=S.notes.find(n=>n.id===S.noteSel);const ci0=cur();if(!note&&ci0)note=S.notes.find(n=>n.id===ci0.note);if(!note)note=S.notes[0];
+ const live=note&&S.items.find(q=>q.steps===note.steps);const it=note?{name:note.name,steps:note.steps}:null;
+ if(!it)return`<div class="win wide"><h3>성분표<span class="x" data-act="close">×</span></h3><div class="empty">아직 실험 노트가 없어요. 재료를 작업대에 올리면 노트가 생겨요.</div></div>`;
+ const cols=it.steps.map((st,i)=>({st,i,lab:i===0?it.name.slice(0,5):st.label,own:true}));
+ const ci=S.cmp&&S.notes.find(q=>q.id===+S.cmp&&q!==note);if(ci){const st=ci.steps[ci.steps.length-1];cols.push({st,i:-1,lab:ci.name.slice(0,5),own:false,cmp:true})}
+ const OB=st=>st.obs||{};const vs=c=>{const o=OB(c.st);return o};
+ const known=new Set();cols.forEach(c=>{const o=OB(c.st);(o.det||[]).forEach(n=>known.add(n))});const propRows=ATT.map(a=>a[0]).filter(n=>known.has(n));
+ const cell=(c,k,get,fmt)=>{const prevC=c.own&&c.i>0?cols[c.i-1]:null;const v=get(c);if(v==null)return'<td class="q">?</td>';let d='';if(prevC){const pv=get(prevC);if(pv!=null){const df=v-pv;if(Math.abs(df)>=.01)d=`<small style="color:${df>0?'#2f7a4a':'#a8503a'}">${df>0?'▲':'▼'}${Math.abs(df).toFixed(2).slice(1)}</small>`}}return`<td>${fmt(v)}${d}</td>`};
+ const num=v=>v.toFixed(2);
+ const head=cols.map(c=>{const o=OB(c.st),b=(act,t,done)=>c.own&&live?`<button class="btn sm ${done?'off':''}" data-act="obs" data-a="${act}@${c.i}">${t}</button>`:'';return`<th class="${c.cmp?'cp':''}"><div>${c.cmp?'비교':ST_LBL(c.st.x.state)}</div><b>${c.lab}</b><div class="bt">${b('k','분광',o.k)}${b('det','감별',(o.detN||0)>=S.detLv)}${b('eff','시험',o.eff)}</div></th>`}).join('');
+ const sec=t=>`<tr class="sec"><td colspan="${cols.length+1}">${t}</td></tr>`;
+ const rowK=(lab,col,get,fmt)=>`<tr><td class="l" style="color:${col}">${lab}</td>${cols.map(c=>cell(c,lab,get,fmt||num)).join('')}</tr>`;
+ let rows=`<tr><td class="l">양</td>${cols.map(c=>`<td>${volLbl(c.st.x.vol)}</td>`).join('')}</tr>`;
+ rows+=sec('근원 · 분광기');rows+=`<tr><td class="l">모양</td>${cols.map(c=>{const o=OB(c.st),pc=c.own&&c.i>0?cols[c.i-1]:null,pk=pc&&OB(pc.st).k?Kof(pc.st.x):null;return`<td>${pentSvg(o.k?Kof(c.st.x):null,o.k?pk:null,84)}</td>`}).join('')}</tr>`;rows+=EL.map(k=>rowK(EN[k],EC[k],c=>OB(c.st).k?Kof(c.st.x)[k]:null)).join('');
+ rows+=sec('카테고리 · 분광기');rows+=CAT.map(k=>rowK(k,CC[k],c=>OB(c.st).k?c.st.x.C[k]:null)).join('');
+ rows+=sec('성질 · 감별기 / 정량기');
+ rows+=propRows.length?propRows.map(n=>{const e=ATT.find(a=>a[0]===n)[1];return`<tr><td class="l" style="color:${EC[e]}">${n}</td>${cols.map(c=>{const o=OB(c.st),q=o.q&&o.q[n];if(q!=null){const pc=c.own&&c.i>0?cols[c.i-1]:null,pq=pc&&OB(pc.st).q?OB(pc.st).q[n]:null;let d='';if(pq!=null&&Math.abs(q-pq)>=.01)d=`<small style="color:${q>pq?'#2f7a4a':'#a8503a'}">${q>pq?'▲':'▼'}${Math.abs(q-pq).toFixed(2).slice(1)}</small>`;return`<td>${q.toFixed(2)}${d}</td>`}
+   if((o.det||[]).includes(n))return S.quant&&c.own&&live?`<td><button class="btn sm" data-act="quant" data-a="${n}@${c.i}">재기</button></td>`:'<td>●</td>';
+   return o.detN?'<td class="q">—</td>':'<td class="q">?</td>'}).join('')}</tr>`}).join(''):`<tr><td class="l q" colspan="${cols.length+1}">감별기로 알아낸 성질이 여기에 나타나요</td></tr>`;
+ rows+=sec('불순물 · 항상 보임');rows+=rowK('찌꺼기','#a8794a',c=>c.st.x.D)+rowK('진액','#c9a14a',c=>c.st.x.X);
+ rows+=sec('효능 시험');rows+=`<tr><td class="l">효과</td>${cols.map(c=>{const e=OB(c.st).eff;return e?`<td>${e.n?e.n+' '+gradeOf(e.s):'효과 없음'}</td>`:'<td class="q">?</td>'}).join('')}</tr>`;
+ const others=S.notes.filter(q=>q!==note);
+ return`<div class="win wide"><h3>실험 노트 · ${note.name}${live?' <small style="color:#c9741a">작업 중</small>':''}<span class="x" data-act="close">×</span></h3><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${S.notes.map(n=>`<div class="tab ${n===note?'on':''}" data-act="notesel" data-a="${n.id}">${n.pin?'📌 ':''}${n.name.slice(0,6)} · ${n.day}일</div>`).join('')}</div><div class="note">열마다 한 단계예요. ${live?'분광, 감별, 시험은 마력 1씩 써요.':'작업대를 떠난 노트는 읽기만 돼요.'} 값이 바뀐 칸은 ▲▼예요.${S.quant?'':' 정량기는 분석대에서 살 수 있어요.'} <button class="btn sm" data-act="notepin" data-a="${note.id}">${note.pin?'고정 해제':'📌 고정'}</button></div>${others.length?`<div class="chips"><span class="note">비교</span>${others.slice(0,6).map(q=>`<div class="tab ${String(S.cmp)===String(q.id)?'on':''}" data-act="cmp" data-a="${q.id}">${q.name.slice(0,5)} ${q.day}일</div>`).join('')}</div>`:''}<div style="overflow:auto;max-height:200px"><table class="sh"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div></div>`}
+const ST_LBL=s=>({solid:'고체',powder:'가루',liquid:'액체'})[s]||s;
+function volLbl(v){return v>.8?'가득':v>.5?'넉넉':v>.3?'반쯤':'조금'}
+const lv=v=>v<.05?0:v<.25?1:v<.55?2:3;
+const TASTE={온화:'부드럽고 달아요',생장:'풀내음이 퍼져요',활성:'혀끝이 찌릿하고 기운이 돌아요',둔화:'혀가 얼얼해요',자극:'쓰고 아려요',응고:'떫어요',침전:'묵직해요',묽음:'싱거워요',탁기:'텁텁해요',온기:'속이 따뜻해져요',가연:'알싸하게 뜨거워요'};
+function takiLbl(t){const v=t.taki*(S.up[t.id]?.6:1);return v<.03?'적음':v<.065?'보통':'많음'}
+function tasteOf(x){const l=ATT.map(([n])=>[n,x.A[n]]).filter(a=>lv(a[1])>=2).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>TASTE[a[0]]);return l.length?l:['아무 맛도 안 나요']}
+function riskOf(x){return x.A.자극>.35||(x.A.온화+x.A.활성)>OD}
+const PHT={heal:{온화:['','상처가 조금 가라앉아요','상처가 아물어가요','상처가 금세 아물어요'],생장:['','새싹이 움찔해요','새싹이 돋아요','새싹이 쑥쑥 자라요'],활성:['','잎이 살짝 흔들려요','잎이 들썩여요','잎이 팔딱거려요'],자극:['','잎끝이 변색돼요','잎이 시들어요','잎이 까맣게 말라요']},
+ calm:{둔화:['','움직임이 느려져요','거의 움직이지 않아요','깊이 잠들어요'],자극:['','벌레가 움찔해요','벌레가 뒤집혀요','벌레가 쓰러졌어요']},
+ fire:{온기:['','숟가락이 따뜻해져요','숟가락이 달아올라요','숟가락이 빨갛게 달아요'],가연:['','작은 불씨가 튀어요','불꽃이 번져요','확 불이 붙어요'],묽음:['','김이 조금 올라요','김이 올라요','지글 하고 줄어요']},
+ cloth:{응고:['','천이 조금 뻣뻣해져요','천이 뻣뻣해요','천이 판자처럼 굳어요'],침전:['','천이 살짝 처져요','천이 처져요','천이 무겁게 늘어져요']}};
+function svgOf(id,A){const L=lv(A.온화),G=lv(A.생장),V=lv(A.활성),P=lv(A.자극),C=lv(A.둔화),F=lv(A.가연),H=lv(A.온기),W=lv(A.묽음),Z=lv(A.응고),T=lv(A.침전);
+ const o=q=>`<svg viewBox="0 0 96 62" xmlns="http://www.w3.org/2000/svg">${q}</svg>`;
+ if(id==='heal'){const col=['#6dbb74','#8ab86a','#b0a05a','#8a5e3a'][P],wr=Math.max(0,7-2.4*L).toFixed(1);
+  const bob=V?`<animateTransform attributeName="transform" type="translate" values="0 0;0 -${V*1.6};0 0" dur="${(1.3-.25*V).toFixed(2)}s" repeatCount="indefinite"/>`:'';
+  const spr=G?`<g transform="translate(48,26)"><path d="M0 0 Q-7 -9 -13 -5 Q-7 3 0 0Z M0 0 Q7 -9 13 -5 Q7 3 0 0Z" fill="#2f9a55"><animateTransform attributeName="transform" type="scale" from="0.1" to="${(.45+.35*G).toFixed(2)}" dur="1.6s" fill="freeze"/></path></g>`:'';
+  return o(`<g>${bob}<path d="M8 42 Q48 2 88 42 Q48 58 8 42Z" fill="${col}" stroke="#3a6b3f" stroke-width="1.5"/><path d="M12 42 L84 42" stroke="#3a6b3f" stroke-width="1" opacity=".5"/><circle cx="48" cy="40" r="7" fill="#c44"><animate attributeName="r" from="7" to="${wr}" dur="1.6s" fill="freeze"/></circle>${spr}</g>`)}
+ if(id==='calm'){const dead=P>=2,wig=(!dead&&C<3)?`<animateTransform attributeName="transform" type="rotate" values="-7 48 36;7 48 36;-7 48 36" dur="${[.22,.6,1.5][C]}s" repeatCount="indefinite"/>`:'';
+  const legs=[-8,0,8].map(dx=>`<path d="M${48+dx} 36 l-9 10 M${48+dx} 36 l9 10" stroke="#3a2c20" stroke-width="1.5" fill="none"/>`).join('');
+  const eyes=dead?'<path d="M56 29 l4 4 m0 -4 l-4 4" stroke="#fff" stroke-width="1.2"/>':'<circle cx="59" cy="31" r="1.5" fill="#fff"/>';
+  const z=(C===3&&!dead)?'<text x="62" y="16" font-size="10" fill="#6a5a8a">z z</text>':'';
+  return o(`<g transform="${dead?'rotate(180 48 36)':''}"><g>${wig}${legs}<ellipse cx="46" cy="34" rx="16" ry="9" fill="${dead?'#8a8a8a':'#5a4a3a'}"/><circle cx="60" cy="32" r="6" fill="${dead?'#8a8a8a':'#4a3a2a'}"/>${eyes}</g></g>${z}`)}
+ if(id==='fire'){const hc=['#b8b8b8','#dca58a','#e0693f','#ff3a1a'][H];
+  const top=F?`<path d="M42 28 Q36 ${28-F*6} 44 ${28-F*9} Q46 ${28-F*5} 50 ${28-F*11} Q58 ${28-F*6} 54 28Z" fill="#f08a2a"><animate attributeName="opacity" values=".6;1;.6" dur=".45s" repeatCount="indefinite"/></path>`:'';
+  const steam=Array.from({length:W},(_,i)=>`<circle cx="${34+i*12}" cy="24" r="3" fill="#cfe6f5"><animate attributeName="cy" values="24;6" dur="1.4s" begin="${i*.3}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.4s" begin="${i*.3}s" repeatCount="indefinite"/></circle>`).join('');
+  return o(`<path d="M44 60 Q40 54 48 46 Q56 54 52 60Z" fill="#5aa0e0"/><ellipse cx="48" cy="34" rx="17" ry="5" fill="${hc}" stroke="#666"/><path d="M63 34 L92 22" stroke="#777" stroke-width="3"/>${top}${steam}`)}
+ const sag=Math.max(3,8+T*9-Z*5),d=q=>`M12 14 Q48 ${14+q*2} 84 14 L84 22 Q48 ${22+q*2} 12 22Z`;
+ return o(`<line x1="8" y1="12" x2="88" y2="12" stroke="#7a5a3a" stroke-width="3"/><path d="${d(0)}" fill="#e6dccb" stroke="#a89880"><animate attributeName="d" from="${d(0)}" to="${d(sag)}" dur="1.3s" fill="freeze"/></path>`)}
+function testCard([g,l,props,subj],x,ob){if(!ob.g[g])return`<div class="tc"><div class="tn">${l}</div><div class="note">${subj}<br>시험 전</div></div>`;
+ const cap=props.filter(n=>lv(x.A[n])>0).map(n=>PHT[g][n][lv(x.A[n])]);
+ return`<div class="tc"><div class="tn">${l}</div>${svgOf(g,x.A)}<div class="cp">${cap.length?cap.join('<br>'):'아무 변화가 없어요'}</div></div>`}
+const RULES=[{n:'치유약',rule:'온화 주 · 활성 보조 · 둔화 방해'},{n:'마취약',rule:'둔화 주 · 온화 보조'},{n:'독약',rule:'자극 주'},{n:'경화약',rule:'온화 + 응고'},{n:'따뜻한 치유약',rule:'온화 + 온기 · 둔화 방해'},{n:'장기 회복약',rule:'생장 + 응고'},{n:'강화약',rule:'활성 + 온기'},{n:'화상독',rule:'자극 + 가연'},{n:'화염약',rule:'가연 주'},{n:'마비약',rule:'둔화 + 응고'},{n:'마력 회복약',rule:'생장 주'}];
+const HID=[{k:'h1',eff:'치유약',test:A=>A.활성>.3,good:false,text:'기운이 넘쳐서 잠을 못 잤대요',cond:'활성이 많을 때'},{k:'h2',eff:'치유약',test:A=>A.생장>.25,good:true,text:'상처가 흉터 없이 아물었대요',cond:'온화와 생장이 함께 높을 때'},{k:'h3',eff:'마취약',test:A=>A.탁기>.12,good:false,text:'깨고 나서 머리가 아팠대요',cond:'탁기가 높을 때'},{k:'h4',eff:'마취약',test:A=>A.온화>.15,good:true,text:'깨어날 때 개운했대요',cond:'온화가 섞였을 때'},{k:'h6',eff:'마비약',test:A=>A.탁기>.12,good:false,text:'손이 저려서 활을 못 쥐었대요',cond:'탁기가 높을 때'},{k:'h7',eff:'마력 회복약',test:A=>A.활성>.2,good:true,text:'마력이 번쩍 차올랐대요',cond:'활성이 섞였을 때'},{k:'h5',eff:'화염약',test:A=>A.탁기>.15,good:false,text:'연기가 심하게 났대요',cond:'탁기가 높을 때'}];
+function dexHtml(){const t=S.dexTab,tabs=[['eff','효과'],['mk','시장'],['mat','재료'],['tool','도구']];let b='';
+ if(t==='eff'){b=RULES.map(r=>{const d=S.dex.eff[r.n],rx=S.dex.rx[r.n]||[];return`<div class="it" style="cursor:default;display:block"><b>${r.n}</b> <small>${r.rule}</small>${d?`<div class="note">내 기록: ${d.props.join('+')} · 최고 ${gradeOf(d.s)} · ${d.chain.join(' → ')||'원료 그대로'}</div>`:''}${rx.map(x=>`<div class="note" style="color:${x.good?'#2f8f4f':'#a8503a'}">납품 반응: ${x.text} (${x.cond})</div>`).join('')}</div>`}).join('')} else if(t==='mk'){const e=MARKET.filter(m=>S.dex.mk[m.id]);b=e.length?e.map(m=>{const d=S.dex.mk[m.id];return`<div class="it" style="cursor:default;display:block"><b>${m.n}</b> <small>${d.done?'복원 완료':'아직 복원 못했어요'}</small><div class="note">${d.done?'내 레시피: '+(d.mine.join(' → ')||'원료 그대로'):'가장 가까운 시도 '+Math.round(d.best*100)+'% · 90% 이상이면 복원'}</div></div>`}).join(''):'<div class="empty">상점의 시장 포션을 사서 분석해 보세요.</div>'}
+ else if(t==='mat')b=Object.values(MATS).map(m=>{const K=S.dex.mat[m.id];return`<div class="it" style="cursor:default;display:block"><b>${m.n}</b> <small>${m.cat}</small>${K?`<div style="display:flex;gap:3px;margin-top:3px">${EL.map(k=>`<div style="flex:1;font-size:10px;color:${EC[k]}">${EN[k]}<div class="bar"><i style="width:${Math.min(100,K[k]*100)}%;background:${EC[k]}"></i></div></div>`).join('')}</div>`:'<div class="note">아직 분광하지 않았어요 (원료 상태에서 분광해요)</div>'}</div>`}).join('');
+ else b=TOOLS.map(tl=>{const set=S.dex.tool[tl.id];return`<div class="it" style="cursor:default;display:block"><b>${tl.n}</b> <small>${set&&set.length?'생기는 성질: '+set.join(', '):'아직 몰라요'}</small></div>`}).join('');
+ return`<div class="win"><h3>도감<span class="x" data-act="close">×</span></h3><div class="chips">${tabs.map(([k,l])=>`<div class="tab ${t===k?'on':''}" data-act="dextab" data-a="${k}">${l}</div>`).join('')}</div>${b}</div>`}
+/* ===== 행동 ===== */
+function put(id){if(!(S.inv[id]>0))return toast('보관함에 없어요');const m=MATS[id];
+ if(S.items.length>=4)return toast('작업대가 가득 찼어요 (4개)');
+ S.inv[id]--;const x=startVec(m,1),it=mkItem(m.n,x,m.cat==='식물',m.hard,m.cat,[{label:'원료',x}]);it.mat=id;it.mats=[id];it.q=1;S.items.push(it);S.cur=it.id;render()}
+function runTool(id){const it=cur();if(!it)return;const t=TD[id],last=it.steps[it.steps.length-1].x;
+ let params={takiMul:S.up[id]?.6:1},auxNote='',use=false;
+ if(S.aux&&t.aux&&S.inv[S.aux]>0){const am=MATS[S.aux];if((am.tags||[]).includes(t.aux.tag)){params.auxFx=t.aux.fx;auxNote=t.aux.note;use=true}else toast(am.n+'은(는) 아무 반응이 없었어요')}
+ const r=applyTool(last,t,{plant:it.plant,hard:it.hard},params);
+ if(!r.ok){toast(r.why);return}
+ if(use)S.inv[S.aux]--;if(it.mat){const nm=MATS[it.mat].n,tl=S.dex.tmat[id]||(S.dex.tmat[id]=[]);if(!tl.includes(nm))tl.push(nm)}
+ it.steps.push({label:t.n,t,x:r.x,note:[r.note,auxNote].filter(Boolean).join(' · ')});it.x=r.x;S.win=null;S.aux=null;render()}
+function synC(a,b){return .2*(a.식물*b.광물+a.광물*b.식물)+.05*(a.식물*b.식물+a.광물*b.광물)}
+function syn(A,B){const pa=A.includes('식물'),ma=A.includes('광물'),pb=B.includes('식물'),mb=B.includes('광물');if((pa&&mb)||(ma&&pb))return .2;if((pa&&pb)||(ma&&mb))return .05;return 0}
+function mixCore(xs){
+ const its=xs.map(x=>{const K=Kof(x),Q={};EL.forEach(k=>Q[k]=EL.reduce((s,m)=>s+K[m]*R(m,k),0));return{x,K,Q,sumK:EL.reduce((s,k)=>s+K[k],0)}});
+ const tv=its.reduce((s,a)=>s+a.x.vol,0),cnt=its.length;its.forEach(a=>{a.w=a.x.vol/tv;a.wr=a.x.vol/(tv/cnt)});
+ const Sx=its.map(a=>its.map(b=>{const d=EL.reduce((s,k)=>s+a.Q[k]*b.K[k],0);return Math.max(-1,Math.min(1,d/((a.sumK*b.sumK)+1e-6)+(a===b?0:synC(a.x.C,b.x.C))))}));
+ const y={E:{L:0,P:0,T:0,W:0,F:0},A:zeroA(),D:0,X:0,state:'liquid',y:1,vol:tv,tags:[],C:{식물:0,광물:0,동물:0}};
+ CAT.forEach(c=>its.forEach(a=>y.C[c]+=a.w*a.x.C[c]));
+ const tg=[];its.slice().sort((a,b)=>b.x.vol-a.x.vol).forEach(a=>a.x.tags.forEach(g=>{if(!tg.includes(g))tg.push(g)}));y.tags=tg.slice(0,4);
+ its.forEach((a,i)=>{EL.forEach(k=>y.E[k]+=a.w*a.x.E[k]);y.D+=a.w*a.x.D;y.X+=a.w*a.x.X;y.y=Math.min(y.y,a.x.y);
+  ATT.forEach(([n])=>{let o=a.x.A[n];its.forEach((b,j)=>o+=GAIN*Sx[i][j]*b.wr*b.x.A[n]/cnt);y.A[n]+=a.w*o})});
+ ATT.forEach(([n])=>y.A[n]=Math.max(0,y.A[n]));return y}
+function mixItems(){const sel=S.items.filter(i=>S.mix.has(i.id));
+ const y=mixCore(sel.map(i=>i.steps[i.steps.length-1].x));
+ const it=mkItem('혼합 약액',y,sel.some(s=>s.plant),sel.some(s=>s.hard),'혼합',[{label:'가마',x:y,note:sel.length+'종 합성'}]);it.mats=[...new Set(sel.flatMap(q=>q.mats||[]))];
+ S.items=S.items.filter(i=>!S.mix.has(i.id));S.items.push(it);S.cur=it.id;S.mix=new Set();S.win=null;render();toast('약액을 섞었어요')}
+const MPMAX=12,MPMIX=2;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.a;
+ switch(el.dataset.act){
+ case 'go':{if(a==='farm')return toast('농장은 아직 잠겨 있어요');S.loc=a;S.win=null;S.dexUI.open=false;return render()}
+ case 'shoptab':if(a==='gear')return toast('장비는 아직 잠겨 있어요');S.shopTab=a;return render();
+ case 'rtab':S.rtab=a;return render();
+ case 'put':return put(a);
+ case 'buy':{const m=MATS[a];if(S.gold<m.price)return toast('골드가 부족해요');S.gold-=m.price;S.inv[a]=(S.inv[a]||0)+1;return render()}
+ case 'buymk':{const m=MARKET.find(q=>q.id===a);if(S.gold<m.price)return toast('골드가 부족해요');if(S.items.length>=4)return toast('작업대가 가득 찼어요 (4개)');S.gold-=m.price;const x=cloneV(m.x),it=mkItem(m.n,x,false,false,'완제품',[{label:'시장 포션',x,hideTags:true}]);it.market=m.id;S.items.push(it);S.cur=it.id;S.dex.mk[m.id]=S.dex.mk[m.id]||{done:false,best:0};toast('시장 포션을 샀어요. 연구실 작업대에 올렸어요');return render()}
+ case 'upgr':{if(S.up[a])return;if(S.gold<60)return toast('골드가 부족해요');S.gold-=60;S.up[a]=true;toast(TD[a].n+'을(를) 개량했어요');return render()}
+ case 'sel':S.cur=+a;return render();
+ case 'undo':{const it=cur();if(it&&it.steps.length>1){it.steps.pop();it.x=it.steps[it.steps.length-1].x;render()}return}
+ case 'trash':{const ti=cur();if(ti&&ti.steps.length===1&&ti.mat){S.inv[ti.mat]=(S.inv[ti.mat]||0)+1;toast(ti.name+'을(를) 보관함으로 돌려놨어요')}S.items=S.items.filter(i=>i.id!==S.cur);S.cur=S.items.length?S.items[0].id:null;return render()}
+ case 'tool':{const it=cur();if(!it)return toast('먼저 작업대에 재료를 올리세요');const t=TD[a];if(!t.in.includes(it.steps[it.steps.length-1].x.state))return toast(ST[it.steps[it.steps.length-1].x.state]+' 상태에는 쓸 수 없어요');S.win={k:'tool',id:a};S.aux=null;return render()}
+ case 'auxsel':S.aux=S.aux===a?null:a;return render();
+ case 'run':return runTool(a);
+ case 'spec':S.win={k:'spec'};return render();
+ case 'sheet':S.noteSel=null;S.win={k:'sheet'};return render();
+ case 'notesel':{S.noteSel=+a;const n=S.notes.find(q=>q.id===+a),li=n&&S.items.find(q=>q.steps===n.steps);if(li)S.cur=li.id;return render()}
+ case 'notepin':{const n=S.notes.find(q=>q.id===+a);if(n)n.pin=!n.pin;return render()}
+ case 'bstep':{const it=cur();if(it){it.bsel=+a;it.bLen=it.steps.length}return render()}
+ case 'bcmp':S.bcmp=a?+a:null;return render();
+ case 'cmp':S.cmp=S.cmp===a?null:a;return render();
+ case 'obs':{const it=cur();if(!it)return;const [aa,si]=String(a).split('@');const st=si!=null&&si!==''?it.steps[+si]:it.steps[it.steps.length-1];if(!st)return;const x=st.x,ob=st.obs||(st.obs={});ob.det=ob.det||[];ob.detN=ob.detN||0;ob.q=ob.q||{};if((aa==='k'&&ob.k)||(aa==='eff'&&ob.eff)||(aa==='det'&&ob.detN>=S.detLv))return toast('이미 알아낸 정보예요');
+  if(aa==='k'){ob.k=true}
+  else if(aa==='eff'){const tp=effScores(x.A,impOf(x)).sort((p,q)=>q.s-p.s)[0];ob.eff={n:tp&&tp.s>0?tp.n:null,s:tp?tp.s:0}}
+  else if(aa==='det'){ob.detN=S.detLv;ob.det=ATT.map(([n])=>[n,x.A[n]]).filter(q=>q[1]>.03).sort((p,q)=>q[1]-p[1]).slice(0,S.detLv).map(q=>q[0]);
+   const i=it.steps.indexOf(st);if(st.t&&i>0){const px=it.steps[i-1].x,cv=S.dex.conv[st.t.id]||(S.dex.conv[st.t.id]=[]),grp=x.C.광물>.5?'광물':x.C.식물>.5?'식물':'기본';ob.det.forEach(n=>{if(lv(x.A[n])>lv(px.A[n])){let el=null,mx=.005;EL.forEach(k=>{const d=px.E[k]-x.E[k];if(d>mx){mx=d;el=k}});const key=(el||'-')+n+grp;if(!cv.some(c=>c.key===key))cv.push({key,el,prop:n,grp})}})}}
+  recMeas(it,st);return render()}
+ case 'upg':{const cost=[60,120][S.detLv-1];if(S.detLv>=3)return;if(S.gold<cost)return toast('골드가 부족해요');S.gold-=cost;S.detLv++;toast('감별기가 강화됐어요');return render()}
+ case 'qbuy':{if(S.gold<80)return toast('골드가 부족해요');S.gold-=80;S.quant=true;toast('정량기를 구입했어요');return render()}
+ case 'quant':{const it=cur();if(!it)return;const [nm,si]=String(a).split('@');const st=si!=null&&si!==''?it.steps[+si]:it.steps[it.steps.length-1],x=st.x,ob=st.obs;if(!ob)return;if(ob.q[nm]!=null)return;ob.q[nm]=x.A[nm];recMeas(it,st);return render()}
+ case 'dex':S.win=null;S.dexUI.open=true;return render();
+ case 'dxclose':S.dexUI.open=false;return render();
+ case 'dxtab':S.dexUI.tab=a;S.dexUI.view='list';S.dexUI.filter='all';return render();
+ case 'dxopen':S.dexUI.open=true;S.dexUI.tab=dxTabOf(a);S.dexUI.view='entry';S.dexUI.id=a;S.dexUI.step=0;return render();
+ case 'dxback':S.dexUI.view='list';return render();
+ case 'dxfilter':S.dexUI.filter=a;return render();
+ case 'dxstep':S.dexUI.step=+a;return render();
+ case 'dxfav':{const k=S.fav.indexOf(a);if(k>=0)S.fav.splice(k,1);else if(S.fav.length>=6)toast('책갈피는 최대 6개예요. 하나를 해제해 주세요');else S.fav.push(a);return render()}
+ case 'dxnav':{const es=dxEntries(S.dexUI.tab).filter(e=>!e.unk),i=es.findIndex(e=>e.id===S.dexUI.id),n=es[(i+ +a+es.length)%es.length];if(n){S.dexUI.id=n.id;S.dexUI.step=0}return render()}
+ case 'dxkeep':S.dexPrompt=null;S.win=null;return render();
+ case 'dxupd':{if(S.dexPrompt)S.dex.made[S.dexPrompt.rec.name]=S.dexPrompt.rec;S.dexPrompt=null;S.win=null;toast('도감 기록을 갱신했어요');return render()}
+ case 'cauldron':S.mix=new Set();S.win={k:'cauldron'};return render();
+ case 'mixsel':{const id=+a;S.mix.has(id)?S.mix.delete(id):(S.mix.size<3&&S.mix.add(id));return render()}
+ case 'mix':return mixItems();
+ case 'bottle':S.win={k:'bottle'};return render();
+ case 'dobottle':{const it=cur();if(!it)return;const x=it.steps[it.steps.length-1].x;if(x.vol<.25)return toast('양이 너무 적어서 병을 못 채워요');const top=effScores(x.A,impOf(x)).sort((a,b)=>b.s-a.s)[0];
+  const b=top&&top.s>0?{name:top.n,s:top.s,q:impF(impOf(x)),A:{...x.A}}:{name:'실패작',s:0,q:impF(impOf(x)),A:{...x.A}};S.shelf.push(b);let dm='';if(top&&top.s>0&&!it.market){const pp=ATT.map(([n])=>[n,x.A[n]]).filter(a=>lv(a[1])>=2).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0]);const rec={name:top.n,s:top.s,q:b.q,props:pp,mats:(it.mats||[]).slice(),chain:it.steps.slice(1).map(q=>q.label),steps:it.steps.map(q=>{const ob=q.obs||{};return{label:q.label,k:!!ob.k,K:ob.k?Kof(q.x):null,C:ob.k?{...q.x.C}:null,det:(ob.det||[]).slice(),detN:ob.detN||0,q:{...(ob.q||{})},D:q.x.D,X:q.x.X,state:q.x.state}})};S.dex.cnt[top.n]=(S.dex.cnt[top.n]||0)+1;if(!S.dex.made[top.n]){S.dex.made[top.n]=rec;dm=' · 도감 기록: '+pp.join('+')}else{S.dexPrompt={rec};dm=' · 같은 효과 기록 있음'}}
+  if(!it.market)MARKET.forEach(m=>{const d=S.dex.mk[m.id];if(!d||d.done||b.name!==m.eff)return;const sm=cosA(x.A,m.x.A);d.best=Math.max(d.best,sm);if(sm>=.9){d.done=true;d.mine=it.steps.slice(1).map(q=>q.label);S.gold+=m.price*2;dm+=' · '+m.n+' 복원 성공! +'+m.price*2+'골드'}else dm+=' · '+m.n+'와 효과는 같지만 달라요 ('+Math.round(sm*100)+'%)'});
+  S.items=S.items.filter(i=>i.id!==it.id);S.cur=S.items.length?S.items[0].id:null;S.win=(S.dexPrompt?{k:'dxprompt'}:null);S.rtab='shelf';render();toast(`${b.s>0?b.name+'('+gradeOf(b.s)+')을(를) 병에 담았어요':'실패작이 되었어요'}${dm}`);return}
+ case 'deliver':{const o=S.orders.find(x=>x.id===+a),b=bestBottle(o);if(!b)return;S.shelf.splice(S.shelf.indexOf(b),1);o.done=true;S.dex.deliv[b.name]=(S.dex.deliv[b.name]||0)+1;let pay=o.pay,msg=[];HID.filter(h=>h.eff===b.name&&b.A&&h.test(b.A)).forEach(h=>{const l=S.dex.rx[h.eff]||(S.dex.rx[h.eff]=[]);if(!l.some(q=>q.k===h.k))l.push(h);pay=Math.round(pay*(h.good?1.2:.8));msg.push(h.text)});S.gold+=pay;render();toast(`${o.who}: "${o.thanks}" +${pay} 골드`+(msg.length?' · '+msg.join(', '):''));return}
+ case 'sleep':S.day++;S.win=null;toast(S.day+'일째 아침');return render();
+ case 'intronext':if(S.intro<2){S.intro++}else{S.win=null}return render();
+ case 'orders':S.win={k:'orders'};return render();
+ case 'asknew':S.win={k:'asknew'};return render();
+ case 'donew':S=mkS();S.win={k:'intro'};return render();
+ case 'close':S.win=null;return render();
+ }});
+/* ===== 도감 (책 펼침면) ===== */
+const DXI={ink:'#3a3026',mute:'#6b5a44',line:'#cdbf9f',paper:'#f4ecd8',card:'#fffaf0',acc:'#c9741a'};
+const DXT={item:['물품','#3f7a5a'],tool:['도구','#3f6aa0'],eff:['효과','#a8503a'],map:['지도','#7a4fa8']};
+const DXK={재료:'#3f7a5a',시장:'#8f6414',제작:'#6a4a8a',도구:'#3f6aa0',효과:'#a8503a'};
+const dxTabOf=id=>id.startsWith('tool:')?'tool':id.startsWith('eff:')?'eff':'item';
+const dxKind=id=>id.startsWith('mat:')?'재료':id.startsWith('mk:')?'시장':id.startsWith('made:')?'제작':id.startsWith('tool:')?'도구':'효과';
+const dxVal=id=>id.slice(id.indexOf(':')+1);
+function dxName(id){const v=dxVal(id);if(id.startsWith('mat:'))return MATS[v].n;if(id.startsWith('mk:'))return MARKET.find(m=>m.id===v).n;if(id.startsWith('made:'))return v;if(id.startsWith('tool:'))return TD[v].n;return v}
+const dxChip=(t,bg)=>`<span style="display:inline-flex;align-items:center;height:20px;padding:0 9px;border-radius:10px;background:${bg||DXI.acc};color:#fff;font-size:11px;font-weight:700;white-space:nowrap">${t}</span>`;
+const dxSm=(t,ok=true)=>`<span style="font-size:11px;padding:2px 8px;border-radius:9px;border:1.5px ${ok?'solid':'dashed'} ${ok?DXI.ink:DXI.line};${ok?'background:'+DXI.card+';':''}color:${ok?DXI.ink:DXI.mute};white-space:nowrap">${t}</span>`;
+const dxDl=d=>d==null?'':Math.abs(d)<.01?`<small style="color:#9a8b70"> ·</small>`:`<small style="color:${d>0?'#2f7a4a':'#a8503a'}"> ${d>0?'▲':'▼'}${Math.abs(d).toFixed(2).slice(1)}</small>`;
+const dxBar=(label,color,val,dl)=>`<div style="display:flex;align-items:center;gap:6px;height:18px"><span style="width:40px;font-size:12px;font-weight:700;color:${color};white-space:nowrap">${label}</span><div style="flex:1;height:8px;border-radius:4px;background:#e6dabb;overflow:hidden"><div style="width:${Math.round(Math.min(1,val)*100)}%;height:100%;background:${color}"></div></div><span style="min-width:30px;text-align:right;font-size:11px;color:${DXI.mute};white-space:nowrap">${val.toFixed(2)}${dxDl(dl)}</span></div>`;
+const dxUnk=(label,col,msg)=>`<div style="display:flex;align-items:center;gap:6px;height:20px"><span style="width:40px;font-size:12px;font-weight:700;color:${col};white-space:nowrap">${label}</span><div style="flex:1;height:16px;border:1.5px dashed ${DXI.line};border-radius:8px;font-size:10.5px;color:${DXI.mute};display:flex;align-items:center;padding:0 6px;overflow:hidden;white-space:nowrap">${msg}</div></div>`;
+const dxSect=(t,note,body,h)=>`<div style="${h?'height:'+h+'px;overflow:hidden;':''}display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:baseline;gap:8px;border-bottom:1.5px solid ${DXI.line};padding-bottom:2px"><span style="font-family:Gaegu,cursive;font-size:17px;font-weight:700">${t}</span><span style="font-size:10.5px;color:${DXI.mute}">${note}</span></div>${body}</div>`;
+const dxStepChip=(t,k)=>`<span style="display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:700;border:1.5px ${k==='ok'?'solid '+DXI.ink:'dashed '+DXI.line};background:${k==='ok'?DXI.card:'transparent'};color:${k==='ok'?DXI.ink:DXI.mute}">${t}</span>`;
+const dxRoute=items=>`<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">${items.map(t=>dxStepChip(t,'ok')).join(`<span style="color:${DXI.mute};font-size:14px">→</span>`)}</div>`;
+const dxKv=(k,v)=>`<div style="display:flex;gap:6px;font-size:11.5px;line-height:1.4"><span style="width:50px;color:${DXI.mute};flex:none">${k}</span><span style="flex:1;color:${DXI.ink}">${v}</span></div>`;
+const dxNote=t=>`<div style="font-size:10.5px;color:${DXI.mute};line-height:1.35">${t}</div>`;
+const dxCats=x=>CAT.filter(c=>x.C[c]>.15).map(c=>`<span style="font-size:11px;padding:1px 7px;border-radius:9px;border:1.5px solid ${CC[c]};color:${CC[c]};font-weight:700">${c}${x.C[c]<.85?' '+Math.round(x.C[c]*100)+'%':''}</span>`).join(' ');
+const svgW=b=>`<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">${b}</svg>`;
+const svgBottle=l=>svgW(`<path d="M40 12 L60 12 M42 12 L42 30 Q22 44 24 72 Q26 90 50 90 Q74 90 76 72 Q78 44 58 30 L58 12" fill="none" stroke="${DXI.ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 62 Q50 54 73 62 Q74 88 50 88 Q27 88 27 62Z" fill="${l}" opacity=".75"/><path d="M38 8 L62 8" stroke="${DXI.ink}" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="70" r="2.5" fill="#fff" opacity=".7"/>`);
+const svgLeaf=()=>svgW(`<path d="M50 92 Q48 60 50 34" stroke="${DXI.ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M50 34 Q22 30 14 8 Q42 6 50 34Z" fill="#8fd09a" stroke="${DXI.ink}" stroke-width="2"/><path d="M50 50 Q80 46 88 24 Q58 22 50 50Z" fill="#8fd09a" stroke="${DXI.ink}" stroke-width="2"/><path d="M50 70 Q24 68 16 50 Q40 46 50 70Z" fill="#8fd09a" stroke="${DXI.ink}" stroke-width="2"/>`);
+const svgRock=()=>svgW(`<path d="M18 78 L26 44 L46 28 L70 36 L84 62 L76 82Z" fill="#c9b79c" stroke="${DXI.ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="M26 44 L46 52 L84 62 M46 52 L50 80" stroke="${DXI.ink}" stroke-width="1.4" fill="none" opacity=".6"/>`);
+const svgPot=()=>svgW(`<path d="M22 48 Q22 78 50 78 Q78 78 78 48Z" fill="#cfc6b6" stroke="${DXI.ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 48 L82 48" stroke="${DXI.ink}" stroke-width="2.6" stroke-linecap="round"/><path d="M22 54 L10 50 M78 54 L90 50" stroke="${DXI.ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M34 40 Q30 32 36 26 M50 40 Q46 30 52 22 M64 40 Q60 32 66 28" stroke="#4a9ccf" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+const dxEffCard=(n,g,sub)=>`<div style="display:flex;align-items:center;gap:8px;background:${DXI.card};border:1.5px solid ${DXI.line};border-radius:9px;padding:6px 10px"><span style="font-family:Gaegu,cursive;font-size:21px;font-weight:700">${n}</span>${g?dxChip(g,'#3f7a5a'):''}<span style="flex:1"></span><span style="font-size:11px;color:${DXI.mute};text-align:right;line-height:1.35">${sub}</span></div>`;
+const dxRule=n=>(RULES.find(r=>r.n===n)||{rule:''}).rule;
+const dxPropCol=n=>EC[ATT.find(a=>a[0]===n)[1]];
+function dxMeas(id){return (S.dex.meas[id]||{})['0']||{}}
+function dxEntries(tab){const out=[];
+ if(tab==='item'){
+  Object.values(MATS).forEach(m=>{const ms=dxMeas('mat:'+m.id);out.push({id:'mat:'+m.id,kind:'재료',name:m.n,sw:m.cat==='식물'?'#2f9a5a':'#9a6b3f',chips:(ms.k||ms.detN)?[ms.k?'분광 ✓':null,ms.detN?'감별 '+ms.detN+'/3':null].filter(Boolean):['미분석']})});
+  MARKET.forEach(m=>{const d=S.dex.mk[m.id];if(d){const ms=dxMeas('mk:'+m.id);out.push({id:'mk:'+m.id,kind:'시장',name:m.n,sw:'#8f6414',chips:['시장'].concat(ms.k?['분광 ✓']:[]).concat(ms.detN?['감별 '+ms.detN+'/3']:[]).concat(d.done?['복원 ✓']:[])})}else out.push({unk:true})});
+  Object.entries(S.dex.made).forEach(([n,r])=>out.push({id:'made:'+n,kind:'제작',name:n,sw:'#6a4a8a',chips:['제작',gradeOf(r.s)]}));
+ }else if(tab==='tool')TOOLS.forEach(t=>{const cv=(S.dex.conv[t.id]||[]).length;out.push({id:'tool:'+t.id,kind:'도구',name:t.n,sw:t.c,chips:[cv?'변환 '+cv:'미확인']})});
+ else RULES.forEach(r=>{const m=S.dex.made[r.n];out.push({id:'eff:'+r.n,kind:'효과',name:r.n,sw:'#a8503a',chips:[m?'최고 '+gradeOf(m.s):'미제작']})});
+ return out}
+const dxStar=(id,f)=>`<button data-act="dxfav" data-a="${id}" aria-label="즐겨찾기" style="width:28px;height:28px;border-radius:14px;border:1.5px solid ${f?DXI.acc:DXI.line};background:${f?'#fff3dc':DXI.card};color:${DXI.acc};font-size:16px;line-height:1;cursor:pointer;padding:0;flex:none">${f?'★':'☆'}</button>`;
+function dxRow(e){if(e.unk)return`<div style="height:32px;display:flex;align-items:center;gap:8px;border:1.5px dashed ${DXI.line};border-radius:8px;padding:0 8px;flex:none"><span style="width:20px;height:20px;border-radius:5px;border:1.5px dashed ${DXI.line}"></span><span style="font-size:12.5px;color:${DXI.mute}">??? (미발견)</span></div>`;
+ return`<div style="height:34px;display:flex;align-items:center;gap:6px;background:${DXI.card};border:1.5px solid ${DXI.line};border-radius:8px;padding:0 6px 0 4px;flex:none"><button data-act="dxopen" data-a="${e.id}" style="flex:1;min-width:0;height:30px;display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;padding:0 4px;text-align:left;font-family:inherit;color:${DXI.ink}"><span style="width:20px;height:20px;border-radius:5px;background:${e.sw};opacity:.85;flex:none"></span><span style="font-size:13px;font-weight:700;width:84px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.name}</span><span style="display:flex;gap:4px;overflow:hidden">${e.chips.map(c=>dxSm(c)).join('')}</span></button>${dxStar(e.id,S.fav.includes(e.id))}</div>`}
+const dxPageL=(inner,num)=>`<div style="width:390px;height:350px;box-sizing:border-box;padding:16px 18px 12px 20px;display:flex;flex-direction:column;gap:8px;position:relative;background:linear-gradient(90deg,${DXI.paper} 0%,${DXI.paper} 90%,#e3d6b5 100%);border-radius:7px 0 0 7px">${inner}<div style="position:absolute;left:20px;bottom:7px;font-size:11px;color:${DXI.mute}">${num}</div></div>`;
+const dxPageR=(inner,num)=>`<div style="width:390px;height:350px;box-sizing:border-box;padding:16px 20px 12px 18px;display:flex;flex-direction:column;gap:8px;position:relative;background:linear-gradient(270deg,${DXI.paper} 0%,${DXI.paper} 90%,#e3d6b5 100%);border-radius:0 7px 7px 0">${inner}<div style="position:absolute;right:20px;bottom:7px;font-size:11px;color:${DXI.mute}">${num}</div></div>`;
+const dxNavBtn=(side,d,t)=>`<button data-act="dxnav" data-a="${d}" style="position:absolute;${side}:60px;bottom:3px;height:22px;border:0;background:transparent;color:${DXI.mute};font-size:11px;cursor:pointer;font-family:inherit">${t}</button>`;
+function dxListLeft(){const U=S.dexUI,tab=U.tab,all=dxEntries(tab);let es=all;
+ if(tab==='item'&&U.filter!=='all')es=all.filter(e=>!e.unk&&(U.filter==='fav'?S.fav.includes(e.id):e.kind===U.filter));
+ const known=all.filter(e=>!e.unk).length;
+ const flt=tab==='item'?`<div style="display:flex;gap:5px;flex-wrap:wrap">${[['all','전체'],['재료','재료'],['시장','시장'],['제작','내 제작'],['fav','즐겨찾기']].map(([k,l])=>`<button data-act="dxfilter" data-a="${k}" style="border:0;background:transparent;padding:0;cursor:pointer;font-family:inherit">${dxSm(l,U.filter===k)}</button>`).join('')}</div>`:'<div style="height:2px"></div>';
+ return dxPageL(`<div style="height:32px;display:flex;align-items:center;gap:8px">${dxChip('목록',DXT[tab][1])}<span style="font-family:Gaegu,cursive;font-size:25px;font-weight:700">${DXT[tab][0]}</span><span style="flex:1"></span><span style="font-size:11px;color:${DXI.mute}">기록 ${known} / 전체 ${all.length}</span></div>${flt}<div style="display:flex;flex-direction:column;gap:4px;height:${tab==='item'?238:262}px;overflow-y:auto">${es.length?es.map(dxRow).join(''):`<div style="font-size:12px;color:${DXI.mute};padding:10px">해당 항목 없음</div>`}</div>`,'목록');
+}
+function dxListRight(){const favs=S.fav.map(id=>{const k=dxKind(id);return`<div style="height:30px;display:flex;align-items:center;gap:6px;background:${DXI.card};border:1.5px solid ${DXI.line};border-left:5px solid ${DXK[k]};border-radius:7px;padding:0 6px 0 4px;flex:none"><button data-act="dxopen" data-a="${id}" style="flex:1;min-width:0;height:26px;display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;padding:0 4px;text-align:left;font-family:inherit;color:${DXI.ink}"><span style="font-size:11px;font-weight:700;color:#fff;background:${DXK[k]};border-radius:9px;padding:1px 8px">${k}</span><span style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${dxName(id)}</span></button><button data-act="dxfav" data-a="${id}" aria-label="즐겨찾기 해제" style="width:24px;height:24px;border-radius:12px;border:1.5px solid ${DXI.line};background:transparent;color:${DXI.mute};font-size:12px;cursor:pointer;padding:0">✕</button></div>`}).join('');
+ const empties=Array.from({length:6-S.fav.length},()=>`<div style="height:30px;display:flex;align-items:center;border:1.5px dashed ${DXI.line};border-radius:7px;padding:0 10px;font-size:11px;color:${DXI.mute};flex:none">빈 책갈피 — ☆를 눌러 추가</div>`).join('');
+ const pr=(l,c,a,b)=>`<div style="display:flex;align-items:center;gap:6px;height:18px"><span style="width:34px;font-size:12px;font-weight:700;color:${c}">${l}</span><div style="flex:1;height:8px;border-radius:4px;background:#e6dabb;overflow:hidden"><div style="width:${b?Math.round(a/b*100):0}%;height:100%;background:${c}"></div></div><span style="width:30px;text-align:right;font-size:11px;color:${DXI.mute}">${a}/${b}</span></div>`;
+ const mats=Object.values(MATS).filter(m=>{const ms=dxMeas('mat:'+m.id);return ms.k||ms.detN}).length;
+ return dxPageR(`<div style="height:32px;display:flex;align-items:center;gap:8px"><span style="font-family:Gaegu,cursive;font-size:22px;font-weight:700">즐겨찾기 책갈피</span><span style="flex:1"></span><span style="font-size:11px;color:${DXI.mute}">${S.fav.length} / 6</span></div><div style="display:flex;flex-direction:column;gap:4px">${favs}${empties}</div>${dxSect('도감 진행','전체 현황',pr('재료',DXK.재료,mats,Object.keys(MATS).length)+pr('시장',DXK.시장,Object.keys(S.dex.mk).length,MARKET.length)+pr('도구',DXK.도구,TOOLS.filter(t=>(S.dex.conv[t.id]||[]).length).length,TOOLS.length)+pr('효과',DXK.효과,Object.keys(S.dex.made).length,RULES.length))}`,'');
+}
+function dxSteps(id){const v=dxVal(id);
+ if(id.startsWith('mat:')||id.startsWith('mk:')){const d=S.dex.meas[id]||{},ks=['0'];
+  const base=id.startsWith('mat:')?startVec(MATS[v],1):MARKET.find(m=>m.id===v).x,l0=id.startsWith('mat:')?'원료':'시장 포션';
+  if(!d['0'])ks.unshift('0');
+  return ks.map(k=>{const r=d[k]||{},pk=k==='0'?null:k.includes('>')?k.slice(0,k.lastIndexOf('>')):'0',pr=pk&&d[pk]?d[pk]:null;
+   return{label:k==='0'?l0:k.split('>').pop(),path:k,D:r.D!=null?r.D:base.D,X:r.X!=null?r.X:base.X,state:r.state||base.state,ms:r,prev:pr,pD:pr?pr.D:null,pX:pr?pr.X:null}})}
+ const r=S.dex.made[v];return r?[(()=>{const s=r.steps[r.steps.length-1];return{label:s.label,D:s.D,X:s.X,state:s.state,ms:s,prev:null,pD:null,pX:null}})()]:[]}
+function dxMeasCols(id,st){const ms=st.ms||{},pv=st.prev||null,raw=id.startsWith('mat:')&&st.path==='0',nq=Object.keys(ms.q||{}).length,gc=n=>dxPropCol(n);let chg=false;const dd=(a,b)=>{if(a==null||b==null)return null;if(Math.abs(a-b)>=.01)chg=true;return a-b};
+ const cats=ms.k?CAT.filter(c=>c!=='동물'||ms.C.동물>0).map(c=>dxBar(c,CC[c],ms.C[c],pv&&pv.k?dd(ms.C[c],pv.C[c]):null)).join(''):dxUnk('?',DXI.mute,'분광기로 측정 필요');
+ const lc=dxSect('근원',ms.k?'분광기 ✓':'분광기 필요',ms.k?EL.map(k=>dxBar(EN[k],EC[k],ms.K[k],pv&&pv.k?dd(ms.K[k],pv.K[k]):null)).join(''):dxUnk('?',DXI.mute,'분광기로 측정 필요'))+dxSect('카테고리',ms.k?'분광기 ✓':'분광기 필요',cats);
+ let pb;if(raw)pb=`<div style="height:44px;border:1.5px dashed ${DXI.line};border-radius:8px;font-size:11px;color:${DXI.mute};display:flex;align-items:center;padding:0 10px;line-height:1.4">원료 상태는 성질 없음. 도구를 거친 후 생김 (변환은 도구 항목에 기록)</div>`;
+ else if(!ms.detN)pb=dxUnk('?',DXI.mute,'감별기로 확인 필요');
+ else pb=(ms.det.length?ms.det.map(n=>ms.q&&ms.q[n]!=null?dxBar(n,gc(n),ms.q[n],pv&&pv.q&&pv.q[n]!=null?dd(ms.q[n],pv.q[n]):null):dxUnk(n,gc(n),'크기 미확인')).join(''):dxUnk('-',DXI.mute,'뚜렷한 성질 없음'));
+ const props=dxSect('성질',`감별기 ${ms.detN||0}/3 · 정량 ${nq}`,pb),imp=dxSect('불순물','늘 보임',dxBar('찌꺼기','#a8794a',st.D,st.pD!=null?dd(st.D,st.pD):null)+dxBar('진액','#c9a14a',st.X,st.pX!=null?dd(st.X,st.pX):null));
+ const sum=dxSm(ST[st.state]||'-')+(pv?dxSm(chg?'이전 단계와 달라짐':'이전 단계와 같음'):'')+(ms.k?dxSm('분광 ✓'):dxSm('분광 —',false))+(ms.detN?dxSm('감별 '+ms.detN+'/3'):dxSm('감별 —',false));
+ return{lc,props,imp,sum}}
+function dxEntryPages(id){const U=S.dexUI,kind=dxKind(id),v=dxVal(id),fav=S.fav.includes(id),tab=dxTabOf(id);
+ let title=dxName(id),svg,info,pt,pn,ph,et,en,eh,R,tabsH='',sum='',rt='측정 기록';
+ const made=Object.values(S.dex.made);
+ if(kind==='재료'){const m=MATS[v],x0=startVec(m,1),mm=made.filter(r=>r.mats.includes(m.id)).sort((a,b)=>b.s-a.s);svg=m.cat==='식물'?svgLeaf():svgRock();
+  info=dxKv('입수',`상점 ${m.price}골드 · 보관함 ${S.inv[m.id]||0}개`)+dxKv('상태','고체 ('+(m.hard?'단단함':'부드러움')+')')+dxKv('카테고리',dxCats(x0)+' '+(m.tags||[]).map(t=>dxSm(t)).join(' '))+dxKv('성격',m.cat==='식물'?'열에 약함':'열에 강함');
+  pt='이 재료로 만든 경로';pn='내 기록';ph=mm.length?dxRoute(mm[0].mats.map(q=>MATS[q].n).concat(mm[0].chain))+`<div style="font-size:11px">→ ${mm[0].name} <b>${gradeOf(mm[0].s)}</b></div>`:dxNote('아직 이 재료로 만든 약 없음');
+  et='만들어 본 효과';en=mm.length+'종';eh=mm.length?`<div style="display:flex;gap:6px;flex-wrap:wrap">${mm.map(r=>dxSm(r.name+' · '+gradeOf(r.s))).join('')}</div>`:dxNote('기록 없음');
+ }else if(kind==='시장'){const m=MARKET.find(q=>q.id===v),d=S.dex.mk[v],ms=dxMeas(id);svg=svgBottle('#7ccf8a');
+  info=dxKv('구입가',m.price+'골드 · 액체')+dxKv('카테고리',ms.k?dxCats(m.x):dxSm('? 미확인',false))+`<div style="margin-top:3px;font-size:11px;color:${DXI.mute}">복원 진행</div><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:9px;border-radius:5px;background:#e6dabb;overflow:hidden;position:relative"><div style="width:${Math.round(d.best*100)}%;height:100%;background:${DXI.acc}"></div><div style="position:absolute;left:90%;top:-2px;width:2px;height:13px;background:${DXI.ink}"></div></div><span style="font-size:11px;font-weight:700">${Math.round(d.best*100)}%</span></div>`;
+  pt='만들어진 경로';pn='구입품';ph=dxRoute(['시장에서 구입'])+dxNote(d.done?'내 제조법: '+(d.mine.join(' → ')||'원료 그대로'):'제조법 불명. 복원 시도 90% 이상 시 내 제조법이 기록됨');
+  et='효과';en=ms.eff?'효능 시험으로 확인':'미확인';eh=ms.eff&&ms.eff.n?dxEffCard(ms.eff.n,gradeOf(ms.eff.s),dxRule(ms.eff.n)):`<div style="height:40px;border:1.5px dashed ${DXI.line};border-radius:9px;font-size:11px;color:${DXI.mute};display:flex;align-items:center;padding:0 10px">효능 시험 전 — 효과 미확인</div>`;
+ }else if(kind==='제작'){const r=S.dex.made[v];svg=svgBottle('#7ccf8a');title=v+' · 제작';
+  info=dxKv('등급',gradeOf(r.s))+dxKv('만든 횟수',(S.dex.cnt[v]||1)+'번')+dxKv('맑기',Math.round(r.q*100)+'%')+dxKv('성질',r.props.join(' + ')||'-');
+  pt='만든 경로';pn='내 기록';ph=dxRoute(r.mats.map(q=>MATS[q].n).concat(r.chain));
+  et='규칙';en='도감 기본 규칙';eh=dxEffCard(v,gradeOf(r.s),dxRule(v));
+ }
+ if(kind==='재료'||kind==='시장'||kind==='제작'){const steps=dxSteps(id),si=Math.min(U.step||0,steps.length-1),st=steps[si],c=dxMeasCols(id,st);
+  tabsH=`<div style="display:flex;gap:4px;overflow:hidden">${steps.map((s,i)=>`<button data-act="dxstep" data-a="${i}" style="height:24px;padding:0 9px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid ${DXI.ink};${i===si?'background:'+DXI.ink+';color:#fff':'background:'+DXI.card+';color:'+DXI.ink}">${s.label}</button>`).join('')}</div>`;
+  R=[c.lc,c.props+c.imp];sum=c.sum;
+ }else if(kind==='도구'){const t=TD[v],cv=S.dex.conv[v]||[],tm=S.dex.tmat[v]||[];svg=svgPot();
+  info=dxKv('입력',t.in.map(s=>ST[s]).join(' · '))+dxKv('출력',ST[t.out])+dxKv('탁기',t.taki?takiLbl(t):'없음')+dxKv('양',t.vf&&t.vf<1?'줄어듦':'변화 없음');
+  pt='이 도구를 거친 재료';pn='내 기록';ph=tm.length?`<div style="display:flex;gap:6px;flex-wrap:wrap">${tm.map(n=>dxSm(n)).join('')}</div>`:dxNote('기록 없음');
+  et='알아낸 변환';en=cv.length+'건';eh=cv.length?`<div style="font-size:11.5px;line-height:1.5;background:${DXI.card};border:1.5px solid ${DXI.line};border-radius:9px;padding:5px 10px">${cv.slice(0,4).map(c=>(c.el?EN[c.el]:'성질')+' → '+c.prop).join('<br>')}</div>`:dxNote('분광 전후 비교와 감별기로 채워짐');
+  rt='변환표';
+  const rows=EL.map(k=>{const rr=cv.filter(c=>c.el===k);return rr.length?`<div style="display:flex;align-items:center;gap:6px;min-height:20px;flex-wrap:wrap"><span style="width:40px;font-size:12px;font-weight:700;color:${EC[k]}">${EN[k]}</span><span style="font-size:12px">→ ${rr.map(c=>c.prop+(c.grp!=='기본'?' ('+c.grp+')':'')).join(', ')}</span></div>`:dxUnk(EN[k],EC[k],'미확인')}).join('');
+  const other=cv.filter(c=>!c.el);
+  R=[dxSect('근원 → 성질','분광 전후 + 감별로 확인',rows),dxSect('성질 → 성질',other.length?'확인됨':'미확인',other.length?other.map(c=>`<div style="font-size:12px">→ ${c.prop}</div>`).join(''):dxUnk('-',DXI.mute,'미확인'))+dxSect('카테고리 추가','광물·식물일 때 추가',cv.filter(c=>c.grp!=='기본').length?cv.filter(c=>c.grp!=='기본').map(c=>`<div style="font-size:12px">${c.grp}: ${c.el?EN[c.el]:'성질'} → ${c.prop}</div>`).join(''):dxUnk('-',DXI.mute,'미확인'))];
+  sum=dxSm('칸 채움 '+EL.filter(k=>cv.some(c=>c.el===k)).length+'/5')+dxSm('재료 '+tm.length+'종');
+ }else{const r=S.dex.made[v],rx=S.dex.rx[v]||[];svg=svgBottle('#7ccf8a');
+  info=dxKv('최고 등급',r?gradeOf(r.s):'-')+dxKv('만든 횟수',(S.dex.cnt[v]||0)+'번')+dxKv('납품',(S.dex.deliv[v]||0)+'번 · 반응 '+rx.length+'개')+dxKv('규칙',dxRule(v));
+  pt='가장 좋았던 경로';pn='내 기록';ph=r?dxRoute(r.mats.map(q=>MATS[q].n).concat(r.chain)):dxNote('아직 만든 적 없음');
+  et='규칙';en='도감 기본 규칙';eh=dxEffCard(v,r?gradeOf(r.s):'',dxRule(v))+dxNote('탁기 .05 초과 시 점수 하락');
+  rt='내가 만든 최고의 약';
+  let lc2;if(r){const st=r.steps[r.steps.length-1],c=dxMeasCols('made:'+v,{label:st.label,D:st.D,X:st.X,ms:st});lc2=c.props+c.imp;sum=c.sum}else{lc2=dxSect('성질','기록 없음',dxUnk('?',DXI.mute,'아직 만든 적 없음'));sum=dxSm('기록 없음',false)}
+  R=[lc2,dxSect('납품 반응','손님 반응',(rx.length?rx.map(h=>`<div style="font-size:11.5px;color:${h.good?'#2f7a4a':'#a8503a'};line-height:1.35;margin-bottom:4px">${h.good?'좋음':'나쁨'} · ${h.text}<br><span style="color:${DXI.mute};font-size:10.5px">${h.cond}</span></div>`).join(''):'')+`<div style="min-height:24px;border:1.5px dashed ${DXI.line};border-radius:8px;font-size:10.5px;color:${DXI.mute};display:flex;align-items:center;padding:3px 8px;line-height:1.35">${rx.length?'밝혀지지 않은 반응이 더 있을 것으로 의심 가능':'납품 반응 없음. 납품해 볼 것'}</div>`)]}
+ const left=dxPageL(`<div style="height:32px;display:flex;align-items:center;gap:8px">${dxChip(kind,DXK[kind])}<span style="font-family:Gaegu,cursive;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${title}</span><span style="flex:1"></span><button data-act="dxback" style="height:26px;padding:0 9px;border-radius:13px;border:1.5px solid ${DXI.line};background:${DXI.card};color:${DXI.ink};font-size:11px;font-weight:700;cursor:pointer;flex:none">목록</button>${dxStar(id,fav)}</div>
+<div style="height:104px;display:flex;gap:12px;flex:none"><div style="width:104px;height:104px;box-sizing:border-box;border:1.5px dashed ${DXI.line};border-radius:9px;background:${DXI.card};display:flex;align-items:center;justify-content:center;flex:none">${svg}</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;justify-content:center">${info}</div></div>
+${dxSect(pt,pn,ph,84)}${dxSect(et,en,eh,66)}${dxNavBtn('left',-1,'◀ 이전 항목')}`,'');
+ const right=dxPageR(`<div style="height:32px;display:flex;align-items:center;gap:8px"><span style="font-family:Gaegu,cursive;font-size:22px;font-weight:700;white-space:nowrap">${rt}</span><span style="flex:1"></span>${tabsH}</div><div style="display:flex;gap:16px;height:232px;overflow:hidden"><div style="flex:1;display:flex;flex-direction:column;gap:9px;min-width:0">${R[0]}</div><div style="flex:1;display:flex;flex-direction:column;gap:9px;min-width:0">${R[1]}</div></div><div style="height:24px;display:flex;align-items:center;gap:6px;overflow:hidden">${sum}</div>${dxNavBtn('right',1,'다음 항목 ▶')}`,'');
+ return{L:left,R:right}}
+
+function dxMap(){
+ const it=S.items.find(q=>q.id===S.cur),st=it?it.steps[bIdx(it)]:null,x=st&&st.x,ob=st&&(st.obs||{});
+ const PR=[...ATT].sort((a,b)=>EL.indexOf(a[1])-EL.indexOf(b[1]));
+ const ys={};let y=44,pv=null;PR.forEach(([n,e])=>{if(pv&&pv!==e)y+=6;ys[n]=y;y+=21;pv=e});
+ const K0=x?Kof(x):null,tot=x?(EL.reduce((a,k)=>a+K0[k],0)+x.D+x.X)||1:1;
+ const share=e=>x?K0[e]/tot:0;
+ const lit=n=>x&&x.A[n]>=.15;
+ const ordN=S.orders.filter(o=>!o.done).map(o=>o.n);
+ const acc={};if(x)effScores(x.A,impOf(x)).forEach(e=>acc[e.n]=Math.round(Math.min(1,e.s)*100));
+ const kn=EFF.filter(f=>S.dex.made[f.n]||ordN.includes(f.n));
+ const ky={};kn.map(f=>[f,f.req.reduce((a,p)=>a+ys[p]+9,0)/f.req.length-11]).sort((a,b)=>a[1]-b[1]).forEach(([f,t])=>{ky[f.n]=t});
+ let last=-99;Object.keys(ky).sort((a,b)=>ky[a]-ky[b]).forEach(k=>{ky[k]=Math.max(ky[k],last+27);last=ky[k]});
+ const uc=EFF.length-kn.length,us=[];for(let i=0;i<11&&us.length<uc;i++){const t=44+i*24;if(Object.values(ky).every(v=>Math.abs(v-t)>=26))us.push(t)}
+ const PX=270,EX=500,EW=250;
+ let svg='',el='',nd='';
+ const gy={};PR.forEach(([n,e])=>{(gy[e]=gy[e]||[]).push(ys[n])});
+ Object.entries(gy).forEach(([e,l])=>{const cy=(l[0]+l[l.length-1]+18)/2,sh=share(e),on=sh>=.05;
+  PR.forEach(([n,pe])=>{if(pe!==e)return;const hot=on&&lit(n);svg+=`<path d="M92 ${cy} C 120 ${cy} 122 ${ys[n]+9} 150 ${ys[n]+9}" fill="none" stroke="${hot?EC[e]:'#d6c8a4'}" stroke-width="${hot?2.2:1.4}"/>`});
+  el+=`<div style="position:absolute;left:18px;top:${cy-15}px;width:74px;height:30px;border-radius:15px;border:2px solid ${EC[e]};background:${on?'#fff1d0':DXI.card};display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:700"><i style="width:10px;height:10px;border-radius:50%;background:${EC[e]}"></i>${EN[e]}<span style="font-size:11px;font-weight:400;color:${DXI.mute}">${x&&sh>=.005?sh.toFixed(2).slice(1):''}</span></div>`});
+ PR.forEach(([n,e])=>{const on=lit(n);nd+=`<div style="position:absolute;left:150px;top:${ys[n]}px;width:120px;height:18px;border-radius:9px;border:1.5px solid ${EC[e]};background:${on?'#fff1d0':DXI.card};display:flex;align-items:center;gap:5px;padding:0 7px;font-size:12px;font-weight:700;color:${on?DXI.ink:DXI.mute}"><i style="width:9px;height:9px;border-radius:50%;background:${EC[e]}"></i>${n}<span style="flex:1"></span><span style="font-size:11px;font-weight:400">${on?x.A[n].toFixed(2).slice(1):''}</span></div>`});
+ kn.forEach(f=>{const a=acc[f.n]||0,yy=ky[f.n];f.req.forEach(p=>{const hot=lit(p);svg+=`<path d="M${PX} ${ys[p]+9} C ${PX+110} ${ys[p]+9} ${EX-110} ${yy+11} ${EX} ${yy+11}" fill="none" stroke="${hot?DXI.acc:'#b8a67e'}" stroke-width="${hot?2.4:1.6}"/>`});
+  nd+=`<div style="position:absolute;left:${EX}px;top:${yy}px;width:${EW}px;height:22px;border-radius:11px;border:1.5px solid ${DXI.ink};background:${DXI.card};display:flex;align-items:center;padding:0 8px;gap:6px;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:${a}%;background:#f3d9a0;opacity:.7"></div><b style="position:relative;font-size:12.5px">${f.n}</b>${ordN.includes(f.n)?`<span style="position:relative;font-size:10.5px;background:${DXI.acc};color:#fff;border-radius:8px;padding:0 6px">의뢰</span>`:''}<span style="flex:1"></span><b style="position:relative;font-size:12px;color:${a>50?'#2f7a4a':DXI.mute}">${a?a+'%':''}</b></div>`});
+ us.forEach(t=>{nd+=`<div style="position:absolute;left:${EX}px;top:${t}px;width:${EW}px;height:22px;border-radius:11px;border:1.5px dashed ${DXI.line};display:flex;align-items:center;justify-content:center;color:#b8a67e;font-size:12px">?</div>`});
+ const H=f=>`font-family:Gaegu,cursive;font-size:19px;font-weight:700;position:absolute;top:10px;left:${f}px`;
+ return`<div style="width:780px;height:350px;position:relative;background:${DXI.paper};border-radius:7px;overflow:hidden"><svg width="780" height="350" style="position:absolute;left:0;top:0;pointer-events:none">${svg}</svg><div style="${H(18)}">근원</div><div style="${H(150)}">성질</div><div style="${H(EX)}">효과</div>${nd}${el}<div style="position:absolute;right:16px;top:12px;font-size:11.5px;border:1.5px solid ${DXI.acc};border-radius:12px;padding:1px 9px;background:#fff1d0">${x?'작업대 약액':'약액 없음'}</div></div>`}
+function dxBook(){const U=S.dexUI;let L,R;if(U.tab==='map'){L=dxMap();R=''}else if(U.view==='entry'&&U.id){const p=dxEntryPages(U.id);L=p.L;R=p.R}else{L=dxListLeft();R=dxListRight()}
+ const tabs=Object.entries(DXT).map(([k,[t,c]])=>{const on=U.tab===k;return`<button data-act="dxtab" data-a="${k}" style="width:${on?36:30}px;height:54px;border:0;border-radius:0 9px 9px 0;background:${c};color:#fff;font-size:12px;font-weight:700;writing-mode:vertical-rl;letter-spacing:2px;cursor:pointer;font-family:inherit;box-shadow:${on?'2px 2px 6px rgba(0,0,0,.4)':'1px 1px 3px rgba(0,0,0,.3)'};opacity:${on?1:.85}">${t}</button>`}).join('');
+ const rib=S.fav.map(id=>`<button data-act="dxopen" data-a="${id}" style="height:25px;padding:0 9px;border:0;border-radius:0 0 7px 7px;background:${DXK[dxKind(id)]};color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 2px 4px rgba(0,0,0,.4);white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis">★ ${dxName(id)}</button>`).join('');
+ return`<div style="width:844px;height:390px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#3b2d21 0%,#1e1610 100%);font-family:'Gowun Dodum',system-ui,sans-serif;color:${DXI.ink}"><div style="position:absolute;left:36px;top:0;display:flex;gap:6px;z-index:2">${rib}</div><button data-act="dxclose" aria-label="도감 닫기" style="position:absolute;left:802px;top:4px;width:32px;height:28px;border-radius:14px;border:1.5px solid #cdbf9f;background:rgba(0,0,0,.35);color:#f4ecd8;font-size:14px;cursor:pointer;z-index:3">✕</button><div style="position:absolute;left:14px;top:27px;width:780px;height:350px;display:flex;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 3px #5a3f28">${L}${R}<div style="position:absolute;left:380px;top:0;width:20px;height:350px;background:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(60,40,20,.28) 50%,rgba(0,0,0,0) 100%);pointer-events:none"></div></div><div style="position:absolute;left:794px;top:44px;display:flex;flex-direction:column;gap:6px">${tabs}</div></div>`}
+function drawDex(){const e=$('#dexbook');if(!e)return;if(S.dexUI.open){e.style.display='block';e.innerHTML=dxBook()}else{e.style.display='none';e.innerHTML=''}}
+function dxPromptHtml(){const p=S.dexPrompt;if(!p)return'';const n=p.rec,o=S.dex.made[n.name];
+ const col=(r,t)=>`<div style="flex:1;min-width:0;background:${DXI.card};border:1.5px solid ${DXI.line};border-radius:9px;padding:6px 10px;display:flex;flex-direction:column;gap:3px"><b style="font-size:12px">${t}</b>${dxKv('등급',gradeOf(r.s))}${dxKv('성질',r.props.join(' + ')||'-')}${dxKv('맑기',Math.round(r.q*100)+'%')}${dxKv('경로',(r.mats.map(m=>MATS[m].n).join('+')||'-')+' → '+(r.chain.join(' → ')||'원료'))}</div>`;
+ return`<div class="win"><h3>같은 효과 기록 있음</h3><div class="note" style="color:var(--ink)">${n.name} 도감 기록을 이번 약으로 갱신할까?${n.s>o.s?' (이번 약이 더 높은 등급)':''}</div><div style="display:flex;gap:8px">${col(o,'기존 기록')}${col(n,'이번 약')}</div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-act="dxkeep">유지</button><button class="btn pri" data-act="dxupd">갱신</button></div></div>`}
+function recMeas(it,st){const i=it.steps.indexOf(st),mixed=it.steps.some(q=>q.label==='가마');if(mixed)return;let id=null;if(it.mat)id='mat:'+it.mat;else if(it.market)id='mk:'+it.market;if(!id)return;const key=i===0?'0':it.steps.slice(1,i+1).map(q=>q.label).join('>'),ob=st.obs||{};(S.dex.meas[id]=S.dex.meas[id]||{})[key]={k:!!ob.k,K:ob.k?Kof(st.x):null,C:ob.k?{...st.x.C}:null,det:(ob.det||[]).slice(),detN:ob.detN||0,q:{...(ob.q||{})},eff:ob.eff||null,D:st.x.D,X:st.x.X,state:st.x.state}}
+
+function layout(){const w=innerWidth,h=innerHeight,st=$('#stage');
+ if(h>w){const s=Math.min(h/844,w/390);st.style.transform=`translate(${w-(w-390*s)/2}px,${(h-844*s)/2}px) rotate(90deg) scale(${s})`}
+ else{const s=Math.min(w/844,h/390);st.style.transform=`translate(${(w-844*s)/2}px,${(h-390*s)/2}px) scale(${s})`}}
+addEventListener('resize',layout);layout();render();
+window.__dbg={get S(){return S},applyTool,effScores,TD,MATS};
+</script></body></html>
