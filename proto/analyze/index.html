@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>새 재료 분석 프로토타입</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#120c07;overflow:hidden;font-family:system-ui,sans-serif;color:#3a3026}
+#stage{position:fixed;left:0;top:0;width:844px;height:390px;transform-origin:0 0;overflow:hidden;background:#2b1d12}
+.pane{position:absolute;top:8px;height:374px;background:#f4ecd8;border:2px solid #cdbf9f;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.ttl{font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.sub{font-size:11px;color:#8a7a60;font-weight:700}
+button{font-family:inherit}
+.clue{height:30px;border-radius:9px;border:1.5px solid #cdbf9f;background:#fffaf0;font-weight:700;font-size:12px;color:#3a3026}
+.clue.used{background:#efe3c4;color:#8a7a60}
+.ctext{font-size:12px;line-height:1.35;background:#fffaf0;border-left:3px solid #d98a1c;border-radius:4px;padding:4px 7px;animation:fin .35s}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.row{display:flex;align-items:center;gap:5px;height:30px}
+.row b{width:20px;font-size:13px}
+.seg{flex:1;display:flex;gap:3px}
+.seg button{flex:1;height:26px;border-radius:7px;border:1.5px solid #cdbf9f;background:#fffaf0;font-size:11px;font-weight:700;color:#6b5a44;padding:0}
+.seg button.on{background:#d98a1c;border-color:#d98a1c;color:#fff}
+.row.lock .seg button{pointer-events:none}
+.stamp{width:26px;height:26px;border-radius:50%;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#b8452e;flex:none}
+.stamp.ok{border-color:#2f7a4a;color:#2f7a4a;transform:rotate(-12deg);animation:st .3s}
+@keyframes st{from{transform:scale(2.4) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(-12deg);opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{height:24px;padding:0 9px;border-radius:12px;border:1.5px solid #cdbf9f;background:#fffaf0;font-size:11.5px;font-weight:700;color:#6b5a44}
+.chip.on{background:#d98a1c;border-color:#d98a1c;color:#fff}
+.chip.ok{background:#2f7a4a;border-color:#2f7a4a;color:#fff;pointer-events:none}
+.big{height:34px;border-radius:17px;border:0;background:#d98a1c;color:#fff;font-weight:800;font-size:14px}
+.big:disabled{background:#cdbf9f}
+.test{height:40px;border-radius:10px;border:1.5px solid #cdbf9f;background:#fffaf0;font-weight:800;font-size:12px;color:#3a3026;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.test span{font-size:10px;color:#8a7a60;font-weight:700}
+.test.done{background:#efe3c4;color:#8a7a60}
+.vial{width:16px;height:24px;border-radius:3px 3px 7px 7px;border:2px solid #8a7a60;position:relative;overflow:hidden}
+.vial i{position:absolute;left:0;right:0;bottom:0;height:70%;background:#c0563a}
+.vial.empty i{height:0}
+.res{flex:none;background:#fffaf0;border:1.5px solid #e2d5b5;border-radius:9px;padding:5px 8px;animation:fin .35s}
+.res .h{font-size:11px;font-weight:800;color:#8a7a60;margin-bottom:3px}
+.bar{display:flex;align-items:center;gap:5px;height:13px;font-size:10.5px}
+.bar b{width:14px}
+.track{flex:1;height:7px;border-radius:4px;background:#e6dabb;position:relative}
+.track i{position:absolute;top:0;bottom:0;border-radius:4px;opacity:.75}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#3a3026;color:#fff;font-weight:800;padding:8px 16px;border-radius:18px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#done{position:absolute;inset:0;background:rgba(20,12,6,.6);display:none;align-items:center;justify-content:center}
+#done .card{width:430px;background:#f4ecd8;border:2px solid #d98a1c;border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;animation:fin .4s}
+</style></head><body>
+<div id="stage">
+ <!-- material -->
+ <div class="pane" style="left:8px;width:246px">
+  <div class="ttl" id="mname">??? 송곳니 <span class="sub">새 재료</span></div>
+  <canvas id="art" width="452" height="200" style="width:226px;height:100px;border-radius:8px;background:#e9dcbd"></canvas>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px">
+   <button class="clue" data-c="0">보기</button><button class="clue" data-c="1">냄새</button><button class="clue" data-c="2">만지기</button><button class="clue" data-c="3">맛보기</button>
+  </div>
+  <div id="clues" style="display:flex;flex-direction:column;gap:4px;overflow:hidden"></div>
+ </div>
+ <!-- notebook -->
+ <div class="pane" style="left:260px;width:300px">
+  <div class="ttl">노트 <span class="sub">근원</span></div>
+  <div id="els"></div>
+  <div class="sub">우리면 나오는 성질 (2)</div>
+  <div class="chips" id="props"></div>
+  <div style="flex:1"></div>
+  <div style="display:flex;align-items:center;gap:8px"><span id="fb" class="sub" style="flex:1"></span><button class="big" id="confirm" style="width:110px">확정</button></div>
+ </div>
+ <!-- tests -->
+ <div class="pane" style="left:566px;width:270px">
+  <div class="ttl">시험 <span style="flex:1"></span><span id="vials" style="display:flex;gap:4px"></span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+   <button class="test" data-t="spec">분광<span>근원 범위</span></button>
+   <button class="test" data-t="flame">불꽃 반응<span>센 근원</span></button>
+   <button class="test" data-t="steep">소량 우림<span>성질</span></button>
+   <button class="test" data-t="water">물에 녹이기<span>수 · 토</span></button>
+  </div>
+  <div id="results" style="display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:1;min-height:0;touch-action:pan-y"></div>
+ </div>
+ <div id="msg"></div>
+ <div id="done"><div class="card">
+  <div class="ttl" style="font-size:20px">그을린 오우거 송곳니 <span class="sub" style="background:#d98a1c;color:#fff;border-radius:6px;padding:1px 6px">NEW</span></div>
+  <div id="dsum" style="font-size:13px;line-height:1.5"></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px"><button class="big" id="again" style="width:110px;background:#fff;color:#3a3026;border:1.5px solid #cdbf9f">다시</button></div>
+ </div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function layout(){const w=innerWidth,h=innerHeight,st=$('#stage');
+ if(h>w){const s=Math.min(h/844,w/390);st.style.transform=`translate(${w-(w-390*s)/2}px,${(h-844*s)/2}px) rotate(90deg) scale(${s})`}
+ else{const s=Math.min(w/844,h/390);st.style.transform=`translate(${(w-844*s)/2}px,${(h-390*s)/2}px) scale(${s})`}}
+addEventListener('resize',layout);layout();
+let AC=null;function ia(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function tone(f,d,type='sine',v=.04,f2){if(!AC)return;try{const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const buzz=m=>{try{navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
+addEventListener('pointerdown',ia,{once:true});
+// ---------- truth
+const EL=[['L','목','#3fa86a'],['P','금','#7a4fa8'],['T','토','#9a6b3f'],['W','수','#4a9ccf'],['F','화','#d9552b']];
+const TRUE={L:.05,P:.34,T:.12,W:0,F:.52};
+const LV=['없음','낮음','중간','높음'];
+const lvOf=v=>v<=.001?0:v<.15?1:v<.4?2:3;
+const PROPS=['온화','생장','둔화','자극','응고','묽음','온기','가연'];
+const TPROPS=['온기','자극'];
+const CLUES=['검붉게 그을렸고, 끝이 날카롭게 빛난다.','매캐한 탄내 사이로 희미한 쇠 냄새.','돌처럼 단단하다. 쥐고 있으면 손이 따뜻해진다.','혀끝이 따끔거린다. 물기는 전혀 없다.'];
+// ---------- state
+let S;
+function reset(){S={guess:{L:-1,P:-1,T:-1,W:-1,F:-1},pg:new Set(),lockE:{},lockP:new Set(),vials:3,tests:new Set(),tries:0};
+ $$('.clue').forEach(b=>b.classList.remove('used'));$('#clues').innerHTML='';$('#results').innerHTML='';$$('.test').forEach(b=>b.classList.remove('done'));
+ $('#fb').textContent='';$('#done').style.display='none';$('#mname').innerHTML='??? 송곳니 <span class="sub">새 재료</span>';render()}
+function render(){
+ $('#els').innerHTML=EL.map(([k,n,c])=>`<div class="row ${S.lockE[k]?'lock':''}"><b style="color:${c}">${n}</b><div class="seg">${LV.map((l,i)=>`<button data-e="${k}" data-l="${i}" class="${S.guess[k]===i?'on':''}">${l}</button>`).join('')}</div><div class="stamp ${S.lockE[k]?'ok':''}">${S.lockE[k]?'확인':''}</div></div>`).join('');
+ $('#props').innerHTML=PROPS.map(p=>`<button class="chip ${S.lockP.has(p)?'ok':S.pg.has(p)?'on':''}" data-p="${p}">${p}</button>`).join('');
+ $('#vials').innerHTML=[0,1,2].map(i=>`<div class="vial ${i>=S.vials?'empty':''}"><i></i></div>`).join('');
+ $$('.test').forEach(b=>b.disabled=S.vials<=0||S.tests.has(b.dataset.t));
+}
+reset();
+// ---------- art
+(function art(){const c=$('#art').getContext('2d');c.scale(2,2);
+ let t=0;(function loop(){t+=.016;c.clearRect(0,0,226,100);
+  const gr=c.createRadialGradient(113,50,5,113,50,90);gr.addColorStop(0,'#f2e6c8');gr.addColorStop(1,'#d9c9a0');c.fillStyle=gr;c.fillRect(0,0,226,100);
+  c.save();c.translate(113,54);c.rotate(-.35+Math.sin(t)*.02);
+  const g2=c.createLinearGradient(-60,0,60,0);g2.addColorStop(0,'#5a2a1a');g2.addColorStop(.5,'#8a3a22');g2.addColorStop(1,'#e8d8c0');
+  c.fillStyle=g2;c.beginPath();c.moveTo(-62,-14);c.quadraticCurveTo(0,-26,64,-2);c.quadraticCurveTo(0,6,-62,14);c.closePath();c.fill();
+  c.fillStyle='rgba(30,10,5,.5)';for(let i=0;i<6;i++){c.beginPath();c.arc(-40+i*12,-4+(i%2)*6,3+i%3,0,7);c.fill()}
+  c.fillStyle=`rgba(255,${150+Math.sin(t*3)*40|0},80,${.25+.15*Math.sin(t*2)})`;c.beginPath();c.ellipse(-20,0,30,8,0,0,7);c.fill();
+  c.restore();
+  c.fillStyle='rgba(255,255,255,.7)';const sp=(t*1.3)%1;c.beginPath();c.arc(150+sp*20,40-sp*10,1.6*(1-sp)+.3,0,7);c.fill();
+  requestAnimationFrame(loop)})()})();
+// ---------- clues
+$$('.clue').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('used'))return;b.classList.add('used');
+ const d=document.createElement('div');d.className='ctext';d.textContent=CLUES[+b.dataset.c];$('#clues').appendChild(d);tone(660,.08,'triangle',.03);buzz(5)}));
+// ---------- notebook
+$('#els').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.e,l=+b.dataset.l;if(S.lockE[k])return;S.guess[k]=S.guess[k]===l?-1:l;tone(520,.04,'triangle',.02);render()});
+$('#props').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;if(S.lockP.has(p))return;
+ if(S.pg.has(p))S.pg.delete(p);else{if(S.pg.size+S.lockP.size>=2){msg('성질은 2개까지');return}S.pg.add(p)}tone(520,.04,'triangle',.02);render()});
+$('#confirm').addEventListener('click',()=>{
+ const newE=EL.map(e=>e[0]).filter(k=>!S.lockE[k]&&S.guess[k]>=0&&S.guess[k]===lvOf(TRUE[k]));
+ const newP=[...S.pg].filter(p=>TPROPS.includes(p));
+ const filled=EL.filter(([k])=>!S.lockE[k]&&S.guess[k]>=0).length+S.pg.size;
+ if(!filled){msg('노트가 비었어요');return}
+ if(newE.length+newP.length>=3||(newE.length+newP.length>0&&remaining()===newE.length+newP.length)){
+  newE.forEach(k=>S.lockE[k]=1);newP.forEach(p=>{S.lockP.add(p);S.pg.delete(p)});
+  render();tone(90,.25,'sine',.15,50);buzz([30]);setTimeout(()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.05),i*80)),120);
+  $('#fb').textContent='';if(remaining()===0)setTimeout(finish,700)}
+ else{msg('아직 확신할 수 없다');$('#fb').textContent='맞은 게 3개 이상이어야 확인돼요';tone(200,.2,'sawtooth',.03,120);buzz([20,40,20]);
+  const n=$('.pane:nth-child(2)');n.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:220})}});
+function remaining(){return EL.filter(([k])=>!S.lockE[k]).length+(2-S.lockP.size)}
+function msg(t){const m=$('#msg');m.textContent=t;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity=0,1200)}
+// ---------- tests
+const blur=v=>{const lo=Math.max(0,v-.08-Math.random()*.06),hi=Math.min(1,v+.08+Math.random()*.06);return[v<=.001?0:lo,v<=.001?.04:hi]};
+$$('.test').forEach(b=>b.addEventListener('click',()=>{if(S.vials<=0||S.tests.has(b.dataset.t))return;S.vials--;S.tests.add(b.dataset.t);b.classList.add('done');render();runTest(b.dataset.t)}));
+function addRes(h,html){const d=document.createElement('div');d.className='res';d.innerHTML=`<div class="h">${h}</div>${html}`;$('#results').appendChild(d);setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'end'}),60);return d}
+function runTest(t){buzz(8);
+ if(t==='spec'){tone(300,.5,'sine',.03,900);const d=addRes('분광 · 근원 범위',EL.map(([k,n,c])=>{const [lo,hi]=blur(TRUE[k]);return`<div class="bar"><b style="color:${c}">${n}</b><div class="track"><i style="left:${lo*100/.7}%;width:0;background:${c}" data-w="${(hi-lo)*100/.7}"></i></div></div>`}).join(''));
+  setTimeout(()=>d.querySelectorAll('i').forEach(i=>{i.style.transition='width .6s';i.style.width=i.dataset.w+'%'}),50)}
+ if(t==='flame'){const d=addRes('불꽃 반응','<canvas width="480" height="70" style="width:240px;height:35px"></canvas><div class="sub" style="margin-top:2px">주황빛 불꽃 · 보랏빛 불티</div>');
+  const c=d.querySelector('canvas').getContext('2d');c.scale(2,2);let k=0;(function f(){k++;c.clearRect(0,0,240,35);for(let i=0;i<5;i++){const h=18+Math.sin(k*.3+i)*6;c.fillStyle=`rgba(230,${100+i*10},40,.8)`;c.beginPath();c.moveTo(100+i*8,34);c.quadraticCurveTo(96+i*8,34-h*.6,104+i*8,34-h);c.quadraticCurveTo(110+i*8,34-h*.6,106+i*8,34);c.fill()}
+   for(let i=0;i<4;i++){c.fillStyle='rgba(150,90,200,.9)';c.fillRect(110+Math.sin(k*.2+i*2)*30,30-((k*1.5+i*20)%30),2,2)}if(k<400)requestAnimationFrame(f)})();
+  [440,520,600].forEach((f,i)=>setTimeout(()=>tone(f,.15,'sawtooth',.02),i*90))}
+ if(t==='steep'){tone(500,.4,'sine',.03,800);const d=addRes('소량 우림 · 성질',`<div class="bar"><b style="width:30px">온기</b><div class="track"><i style="left:0;width:0;background:#d9552b" data-w="55"></i></div></div><div class="bar"><b style="width:30px">자극</b><div class="track"><i style="left:0;width:0;background:#b06fd0" data-w="30"></i></div></div>`);
+  setTimeout(()=>d.querySelectorAll('i').forEach(i=>{i.style.transition='width .8s';i.style.width=i.dataset.w+'%'}),50)}
+ if(t==='water'){tone(1200,.1,'sine',.03);setTimeout(()=>tone(900,.1,'sine',.03),120);addRes('물에 녹이기','<div style="font-size:12px">녹지 않음 · 바닥에 고운 가루가 조금 가라앉음</div>')}
+}
+function finish(){tone(1568,.4,'sine',.06);buzz([20,40,20,40,80]);$('#mname').innerHTML='그을린 오우거 송곳니';
+ $('#dsum').innerHTML=EL.map(([k,n,c])=>`<span style="color:${c};font-weight:800">${n}</span> ${TRUE[k].toFixed(2).replace(/^0/,'')}`).join(' · ')+`<br>우리면: <b>온기</b>, <b>자극</b><br><span class="sub">시료 ${3-S.vials}개 사용</span>`;
+ $('#done').style.display='flex'}
+$('#again').addEventListener('click',reset);
+</script></body></html>
